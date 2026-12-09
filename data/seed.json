@@ -79,7 +79,7 @@
       "topic": "Politik",
       "address": "Sie",
       "isMaster": true,
-      "backendPath": "politik-zufriedenheit",
+      "backendPath": "demokrator",
       "recordingSeconds": 42,
       "showEmailField": false
     }
