@@ -492,6 +492,54 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiMemberMember extends Struct.CollectionTypeSchema {
+  collectionName: 'members';
+  info: {
+    description: 'Abgeordnete des Bundestags f\u00FCr /transparenz. Wird t\u00E4glich aus Wikidata/Commons aktualisiert; Foto, Bio und Ausblenden pflegt die Redaktion.';
+    displayName: 'Abgeordnete';
+    pluralName: 'members';
+    singularName: 'member';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    active: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
+    bio: Schema.Attribute.Text;
+    constituency: Schema.Attribute.String;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    electoralPeriod: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<21>;
+    faction: Schema.Attribute.String &
+      Schema.Attribute.DefaultTo<'Fraktionslos'>;
+    hidden: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    kamataId: Schema.Attribute.String;
+    lastName: Schema.Attribute.String & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::member.member'
+    > &
+      Schema.Attribute.Private;
+    locked: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
+    name: Schema.Attribute.String & Schema.Attribute.Required;
+    party: Schema.Attribute.String;
+    photo: Schema.Attribute.Media<'images'>;
+    photoAuthor: Schema.Attribute.String;
+    photoLicense: Schema.Attribute.String;
+    photoLicenseUrl: Schema.Attribute.Text;
+    photoSource: Schema.Attribute.Text;
+    photoUrl: Schema.Attribute.Text;
+    publishedAt: Schema.Attribute.DateTime;
+    slug: Schema.Attribute.UID<'name'> & Schema.Attribute.Required;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    wikidataId: Schema.Attribute.String & Schema.Attribute.Unique;
+  };
+}
+
 export interface ApiMunicipalityMunicipality
   extends Struct.CollectionTypeSchema {
   collectionName: 'municipalities';
@@ -1151,6 +1199,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::article.article': ApiArticleArticle;
+      'api::member.member': ApiMemberMember;
       'api::municipality.municipality': ApiMunicipalityMunicipality;
       'api::survey.survey': ApiSurveySurvey;
       'api::voice.voice': ApiVoiceVoice;

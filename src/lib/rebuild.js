@@ -12,8 +12,12 @@ const WATCHED = new Set([
   'api::survey.survey',
   'api::article.article',
   'api::municipality.municipality',
+  'api::member.member',
 ]);
+// Abgeordnete haben kein Entwurfsmodell: dort zählen create/update direkt.
 const ACTIONS = new Set(['publish', 'unpublish', 'delete', 'discardDraft']);
+const DIRECT = new Set(['api::member.member']);
+const DIRECT_ACTIONS = new Set(['create', 'update', 'delete']);
 const DEBOUNCE_MS = 20_000;
 
 let timer = null;
@@ -44,7 +48,7 @@ async function dispatch(strapi) {
 
 module.exports = (strapi) => async (ctx, next) => {
   const result = await next();
-  if (WATCHED.has(ctx.uid) && ACTIONS.has(ctx.action)) {
+  if (WATCHED.has(ctx.uid) && (DIRECT.has(ctx.uid) ? DIRECT_ACTIONS : ACTIONS).has(ctx.action)) {
     clearTimeout(timer);
     timer = setTimeout(() => dispatch(strapi), DEBOUNCE_MS);
   }

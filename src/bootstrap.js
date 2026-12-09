@@ -1,8 +1,9 @@
 'use strict';
 
 const { voices, surveys, articles } = require('../data/seed.json');
+const { importMembers } = require('./lib/members-import');
 
-const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article'];
+const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member'];
 
 async function setPublicReadPermissions() {
   const role = await strapi
@@ -57,4 +58,8 @@ module.exports = async () => {
   if (Object.values(created).some(Boolean)) {
     strapi.log.info(`Startinhalte angelegt: ${JSON.stringify(created)}`);
   }
+
+  // Abgeordnete beim ersten Start einmal importieren (im Hintergrund, blockiert den Start nicht)
+  const members = await strapi.documents('api::member.member').count();
+  if (!members) setTimeout(() => importMembers(strapi), 5000);
 };

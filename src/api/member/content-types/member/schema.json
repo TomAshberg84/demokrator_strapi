@@ -1,0 +1,85 @@
+{
+  "kind": "collectionType",
+  "collectionName": "members",
+  "info": {
+    "singularName": "member",
+    "pluralName": "members",
+    "displayName": "Abgeordnete",
+    "description": "Abgeordnete des Bundestags für /transparenz. Wird täglich aus Wikidata/Commons aktualisiert; Foto, Bio und Ausblenden pflegt die Redaktion."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "name": {
+      "type": "string",
+      "required": true
+    },
+    "lastName": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "name",
+      "required": true
+    },
+    "party": {
+      "type": "string"
+    },
+    "faction": {
+      "type": "string",
+      "default": "Fraktionslos"
+    },
+    "constituency": {
+      "type": "string"
+    },
+    "electoralPeriod": {
+      "type": "integer",
+      "default": 21
+    },
+    "active": {
+      "type": "boolean",
+      "default": true
+    },
+    "hidden": {
+      "type": "boolean",
+      "default": false
+    },
+    "locked": {
+      "type": "boolean",
+      "default": false
+    },
+    "bio": {
+      "type": "text"
+    },
+    "photo": {
+      "type": "media",
+      "multiple": false,
+      "allowedTypes": ["images"]
+    },
+    "photoUrl": {
+      "type": "text"
+    },
+    "photoAuthor": {
+      "type": "string"
+    },
+    "photoLicense": {
+      "type": "string"
+    },
+    "photoLicenseUrl": {
+      "type": "text"
+    },
+    "photoSource": {
+      "type": "text"
+    },
+    "wikidataId": {
+      "type": "string",
+      "unique": true
+    },
+    "kamataId": {
+      "type": "string"
+    }
+  }
+}
