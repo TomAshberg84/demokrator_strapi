@@ -1,61 +1,26 @@
-# 🚀 Getting started with Strapi
+# Demokrator – Strapi
 
-Strapi comes with a full featured [Command Line Interface](https://docs.strapi.io/dev-docs/cli) (CLI) which lets you scaffold and manage your project in seconds.
+Redaktionssystem für [demokrator.org](https://www.demokrator.org) (Strapi 5, Community Edition).
 
-### `develop`
+## Inhalte
 
-Start your Strapi application with autoReload enabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-develop)
+| Content-Type | Zweck |
+|---|---|
+| **Stimme** (`voice`) | Lebenswirklichkeiten der Tagesreise auf der Startseite, sortiert nach `order` |
+| **Befragung** (`survey`) | Fragen für die Sprachbefragung. Genau eine ist **Masterfrage** und öffnet sich über „Mitmachen“. Wird eine neue Masterfrage gespeichert, verlieren alle anderen die Markierung. `backendPath` ist der Pfad, unter dem die .NET-API die Antworten speichert. |
+| **Kommune** (`municipality`) | Teilnehmende Städte und Gemeinden |
+| **News-Artikel** (`article`) | Berichte und Neuigkeiten, optional einer Kommune zugeordnet |
 
-```
-npm run develop
-# or
-yarn develop
-```
+Alle vier sind öffentlich lesbar (`find`, `findOne`). Beim ersten Start legt `src/bootstrap.js` die Startinhalte aus `data/seed.json` an – aber nur, wenn der jeweilige Typ noch leer ist.
 
-### `start`
+## Lokal starten
 
-Start your Strapi application with autoReload disabled. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-start)
-
-```
-npm run start
-# or
-yarn start
-```
-
-### `build`
-
-Build your admin panel. [Learn more](https://docs.strapi.io/dev-docs/cli#strapi-build)
-
-```
-npm run build
-# or
-yarn build
+```bash
+cp .env.example .env   # Secrets eintragen
+npm install
+npm run develop        # http://localhost:1337/admin
 ```
 
-## ⚙️ Deployment
+## Website-Build
 
-Strapi gives you many possible deployment options for your project including [Strapi Cloud](https://cloud.strapi.io). Browse the [deployment section of the documentation](https://docs.strapi.io/dev-docs/deployment) to find the best solution for your use case.
-
-```
-yarn strapi deploy
-```
-
-## 📚 Learn more
-
-- [Resource center](https://strapi.io/resource-center) - Strapi resource center.
-- [Strapi documentation](https://docs.strapi.io) - Official Strapi documentation.
-- [Strapi tutorials](https://strapi.io/tutorials) - List of tutorials made by the core team and the community.
-- [Strapi blog](https://strapi.io/blog) - Official Strapi blog containing articles made by the Strapi team and the community.
-- [Changelog](https://strapi.io/changelog) - Find out about the Strapi product updates, new features and general improvements.
-
-Feel free to check out the [Strapi GitHub repository](https://github.com/strapi/strapi). Your feedback and contributions are welcome!
-
-## ✨ Community
-
-- [Discord](https://discord.strapi.io) - Come chat with the Strapi community including the core team.
-- [Forum](https://forum.strapi.io/) - Place to discuss, ask questions and find answers, show your Strapi project and get feedback or just talk with other Community members.
-- [Awesome Strapi](https://github.com/strapi/awesome-strapi) - A curated list of awesome things related to Strapi.
-
----
-
-<sub>🤫 Psst! [Strapi is hiring](https://strapi.io/careers).</sub>
+Die Website (Repo `DEMOKRATOR`) liest die Inhalte beim Build. Nach dem Veröffentlichen, Zurückziehen oder Löschen von Inhalten löst Strapi nach 20 Sekunden einen neuen Build aus (`src/lib/rebuild.js`), sofern `GITHUB_DISPATCH_REPO` und `GITHUB_DISPATCH_TOKEN` gesetzt sind.

@@ -1,0 +1,71 @@
+{
+  "kind": "collectionType",
+  "collectionName": "surveys",
+  "info": {
+    "singularName": "survey",
+    "pluralName": "surveys",
+    "displayName": "Befragung",
+    "description": "Fragen für die Sprachbefragung. Die als Masterfrage markierte Befragung öffnet sich über „Mitmachen“."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "title": {
+      "type": "string",
+      "required": true
+    },
+    "slug": {
+      "type": "uid",
+      "targetField": "title",
+      "required": true
+    },
+    "question": {
+      "type": "text",
+      "required": true
+    },
+    "topic": {
+      "type": "string"
+    },
+    "address": {
+      "type": "enumeration",
+      "enum": [
+        "du",
+        "Sie"
+      ],
+      "default": "Sie",
+      "required": true
+    },
+    "isMaster": {
+      "type": "boolean",
+      "default": false
+    },
+    "backendPath": {
+      "type": "string",
+      "required": true
+    },
+    "recordingSeconds": {
+      "type": "integer",
+      "default": 42,
+      "min": 10,
+      "max": 300
+    },
+    "showEmailField": {
+      "type": "boolean",
+      "default": false
+    },
+    "startsAt": {
+      "type": "datetime"
+    },
+    "endsAt": {
+      "type": "datetime"
+    },
+    "municipality": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::municipality.municipality",
+      "inversedBy": "surveys"
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "voices": [
+    {
+      "time": "06:12",
+      "place": "Bushaltestelle, Kassel",
+      "person": "Pflegefachkraft, 41",
+      "quote": "Wir sind zu wenige auf Station. Und gefragt hat uns noch nie jemand.",
+      "topic": "Pflege",
+      "scene": "bus",
+      "order": 1,
+      "isExample": true
+    },
+    {
+      "time": "08:30",
+      "place": "Feldrand, Uckermark",
+      "person": "Landwirt, 56",
+      "quote": "Ich liebe meinen Beruf. Aber die Formulare fressen meine Zeit.",
+      "topic": "Landwirtschaft",
+      "scene": "field",
+      "order": 2,
+      "isExample": true
+    },
+    {
+      "time": "11:05",
+      "place": "Schulhof, Gelsenkirchen",
+      "person": "Schülerin, 16",
+      "quote": "Es geht um unsere Zukunft. Dann fragt doch auch uns.",
+      "topic": "Bildung",
+      "scene": "school",
+      "order": 3,
+      "isExample": true
+    },
+    {
+      "time": "14:40",
+      "place": "Backstube, Passau",
+      "person": "Bäckermeisterin, 48",
+      "quote": "Die Stromrechnung hat sich verdreifacht. Die Brötchen nicht.",
+      "topic": "Energie",
+      "scene": "bakery",
+      "order": 4,
+      "isExample": true
+    },
+    {
+      "time": "18:15",
+      "place": "Tankstelle, Landkreis Emsland",
+      "person": "Pendler, 34",
+      "quote": "Der Bus fährt hier zweimal am Tag. Ohne Auto geht gar nichts.",
+      "topic": "Mobilität",
+      "scene": "fuel",
+      "order": 5,
+      "isExample": true
+    },
+    {
+      "time": "21:00",
+      "place": "Parkbank, Leipzig-Grünau",
+      "person": "Rentner, 72",
+      "quote": "Ein Leben lang gearbeitet. Und jetzt reicht es gerade so.",
+      "topic": "Rente",
+      "scene": "block",
+      "order": 6,
+      "isExample": true
+    },
+    {
+      "time": "23:10",
+      "place": "Küchentisch, Hamburg",
+      "person": "Alleinerziehende, 38",
+      "quote": "Zeit für Politik? Ich habe nicht mal Zeit für mich.",
+      "topic": "Familie",
+      "scene": "kitchen",
+      "order": 7,
+      "isExample": true
+    }
+  ],
+  "surveys": [
+    {
+      "title": "Zufriedenheit mit der aktuellen Politik",
+      "slug": "zufriedenheit-politik",
+      "question": "Sind Sie zufrieden mit der aktuellen Politik? Was muss sich ändern?",
+      "topic": "Politik",
+      "address": "Sie",
+      "isMaster": true,
+      "backendPath": "politik-zufriedenheit",
+      "recordingSeconds": 42,
+      "showEmailField": false
+    }
+  ],
+  "articles": [
+    {
+      "title": "Demokratie fängt beim Zuhören an",
+      "slug": "demokratie-faengt-beim-zuhoeren-an",
+      "excerpt": "Der Demokrator hat eine neue Website. Und eine neue Frage an alle: Sind Sie zufrieden mit der aktuellen Politik? Was muss sich ändern?",
+      "date": "2026-12-09",
+      "category": "Bericht",
+      "author": "Redaktion Demokrator",
+      "featured": true,
+      "content": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Politik wird oft über die Köpfe der Menschen hinweg gemacht. Der Demokrator dreht das um: Statt Kreuzchen in vorgefertigten Kästchen sagen Sie in Ihren eigenen Worten, was Sie bewegt – in 42 Sekunden, anonym und ohne Anmeldung."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "Die aktuelle Frage"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Mit dem Start der neuen Website fragen wir: Sind Sie zufrieden mit der aktuellen Politik? Was muss sich ändern? Klicken Sie auf „Mitmachen“ und sprechen Sie Ihre Antwort direkt im Browser ein."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "Was als Nächstes kommt"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "In den kommenden Monaten können Städte und Gemeinden eigene Befragungen starten. Ergebnisse und Berichte aus den Kommunen erscheinen hier in den News."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "So wird aus Ihrer Stimme ein Ergebnis",
+      "slug": "so-wird-aus-ihrer-stimme-ein-ergebnis",
+      "excerpt": "Einsprechen, zusammenfassen, auswählen: Was mit Ihrer Antwort passiert – und was nicht.",
+      "date": "2026-12-09",
+      "category": "Bericht",
+      "author": "Redaktion Demokrator",
+      "featured": false,
+      "content": [
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "1. Einsprechen"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Sie sprechen Ihre Antwort ins Mikrofon. Die Sprache wird live in Text umgewandelt. Die Tonaufnahme selbst wird danach gelöscht."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "2. Zusammenfassen"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Eine KI fasst Ihre Aussage in wenige Kernpunkte zusammen. Sie wählen aus, welche Punkte Ihnen am wichtigsten sind."
+            }
+          ]
+        },
+        {
+          "type": "heading",
+          "level": 2,
+          "children": [
+            {
+              "type": "text",
+              "text": "3. Gebündelt auswerten"
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Alle Antworten werden gemeinsam ausgewertet. So wird sichtbar, was vielen Menschen wichtig ist – nicht nur, was am lautesten ist. Wenn Sie eine E-Mail-Adresse angeben, wird sie getrennt von Ihrer Antwort gespeichert."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Eigene Bürgerbefragungen für Städte und Gemeinden",
+      "slug": "buergerbefragungen-fuer-kommunen",
+      "excerpt": "Jede Kommune bekommt ihre eigene Adresse und eigene Befragungen – zum Beispiel unter ihrestadt.demokrator.org.",
+      "date": "2026-12-09",
+      "category": "Aus den Kommunen",
+      "author": "Redaktion Demokrator",
+      "featured": false,
+      "content": [
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Kommunen können mit dem Demokrator eigene Fragen an ihre Bürgerinnen und Bürger stellen. Jede Stadt erhält eine eigene Subdomain und einen Bereich, in dem sie Befragungen anlegt und Ergebnisse einsieht."
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "children": [
+            {
+              "type": "text",
+              "text": "Sie möchten mit Ihrer Kommune dabei sein? Schreiben Sie uns an press@demokrator.org."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

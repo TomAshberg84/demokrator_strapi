@@ -1,0 +1,59 @@
+{
+  "kind": "collectionType",
+  "collectionName": "voices",
+  "info": {
+    "singularName": "voice",
+    "pluralName": "voices",
+    "displayName": "Stimme",
+    "description": "Lebenswirklichkeiten für die Tagesreise auf der Startseite"
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "time": {
+      "type": "string",
+      "required": true,
+      "regex": "^\\d{2}:\\d{2}$"
+    },
+    "place": {
+      "type": "string",
+      "required": true
+    },
+    "person": {
+      "type": "string",
+      "required": true
+    },
+    "quote": {
+      "type": "text",
+      "required": true
+    },
+    "topic": {
+      "type": "string",
+      "required": true
+    },
+    "scene": {
+      "type": "enumeration",
+      "enum": [
+        "bus",
+        "field",
+        "school",
+        "bakery",
+        "fuel",
+        "block",
+        "kitchen"
+      ],
+      "required": true,
+      "default": "bus"
+    },
+    "order": {
+      "type": "integer",
+      "default": 0
+    },
+    "isExample": {
+      "type": "boolean",
+      "default": true
+    }
+  }
+}
