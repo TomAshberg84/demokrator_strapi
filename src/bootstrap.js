@@ -25,22 +25,34 @@ async function setPublicReadPermissions() {
   }
 }
 
-async function seedIfEmpty(uid, entries) {
-  const count = await strapi.documents(uid).count({ status: 'draft' });
-  if (count > 0) return 0;
+/**
+ * Legt die Startinhalte genau einmal an (Merker im Strapi-Store), auch wenn
+ * schon andere Einträge existieren – z. B. Reste der Strapi-Vorlage.
+ * Einträge mit gleichem Schlüssel werden übersprungen.
+ */
+async function seedOnce(uid, entries, keyOf) {
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = `seeded:${uid}`;
+  if (await store.get({ key: flag })) return 0;
+
+  let created = 0;
   for (const data of entries) {
+    const exists = await strapi.documents(uid).findFirst({ filters: keyOf(data), status: 'draft' });
+    if (exists) continue;
     await strapi.documents(uid).create({ data, status: 'published' });
+    created++;
   }
-  return entries.length;
+  await store.set({ key: flag, value: new Date().toISOString() });
+  return created;
 }
 
 module.exports = async () => {
   await setPublicReadPermissions();
 
   const created = {
-    voices: await seedIfEmpty('api::voice.voice', voices),
-    surveys: await seedIfEmpty('api::survey.survey', surveys),
-    articles: await seedIfEmpty('api::article.article', articles),
+    voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),
+    surveys: await seedOnce('api::survey.survey', surveys, (s) => ({ slug: s.slug })),
+    articles: await seedOnce('api::article.article', articles, (a) => ({ slug: a.slug })),
   };
   if (Object.values(created).some(Boolean)) {
     strapi.log.info(`Startinhalte angelegt: ${JSON.stringify(created)}`);

@@ -10,6 +10,7 @@
     "strapi": "strapi"
   },
   "dependencies": {
+    "@strapi/plugin-cloud": "5.61.0",
     "@strapi/plugin-users-permissions": "5.61.0",
     "@strapi/strapi": "5.61.0",
     "better-sqlite3": "11.3.0",
