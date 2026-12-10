@@ -1,0 +1,30 @@
+{
+  "kind": "collectionType",
+  "collectionName": "accounts",
+  "info": {
+    "singularName": "account",
+    "pluralName": "accounts",
+    "displayName": "Konten",
+    "description": "Demokrator-Konten. Angelegt nach einer Befragung oder unter /konto/, bestätigt per Code an die E-Mail-Adresse. „newsletter“ = Einwilligung in E-Mails."
+  },
+  "options": {
+    "draftAndPublish": false
+  },
+  "attributes": {
+    "email": { "type": "email", "required": true, "unique": true },
+    "plz": { "type": "string", "maxLength": 5, "regex": "^[0-9]{5}$" },
+    "status": { "type": "enumeration", "enum": ["pending", "verified", "deleted"], "default": "pending", "required": true },
+    "newsletter": { "type": "boolean", "default": false },
+    "source": { "type": "string", "maxLength": 120 },
+    "consentAt": { "type": "datetime" },
+    "verifiedAt": { "type": "datetime" },
+    "lastLoginAt": { "type": "datetime" },
+    "newsletterOffAt": { "type": "datetime" },
+    "codeHash": { "type": "string", "private": true },
+    "codeExpires": { "type": "datetime", "private": true },
+    "attempts": { "type": "integer", "default": 0, "private": true },
+    "lastSentAt": { "type": "datetime", "private": true },
+    "sendsToday": { "type": "integer", "default": 0, "private": true },
+    "token": { "type": "string", "private": true, "unique": true }
+  }
+}
