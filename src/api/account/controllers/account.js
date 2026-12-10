@@ -144,6 +144,33 @@ async function senden(to, mail) {
 // ---------- Endpunkte ----------
 
 module.exports = {
+  // Vorerst: nach der Befragung nur E-Mail-Adresse und PLZ einsammeln (ohne Code, ohne Mail).
+  // Status bleibt "pending"; bestätigt wird später per Code. Antwort verrät nicht, ob es die Adresse schon gibt.
+  async eintragen(ctx) {
+    const b = ctx.request.body || {};
+    const email = String(b.email || '').trim().toLowerCase();
+    const plz = String(b.plz || '').trim();
+    if (!EMAIL_RE.test(email) || email.length > 200) return ctx.badRequest('E-Mail-Adresse ungültig');
+    if (plz && !/^[0-9]{5}$/.test(plz)) return ctx.badRequest('Postleitzahl ungültig');
+    if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Anfragen');
+
+    const db = strapi.db.query(UID);
+    const a = await db.findOne({ where: { email } });
+    const source = String(b.source || '').slice(0, 120) || null;
+    const jetzt = new Date();
+    if (!a) {
+      await strapi.documents(UID).create({
+        data: { email, plz: plz || null, newsletter: !!b.newsletter, source, status: 'pending', consentAt: jetzt, token: crypto.randomBytes(24).toString('hex') },
+      });
+    } else if (a.status !== 'verified') {
+      await db.update({
+        where: { id: a.id },
+        data: { plz: plz || a.plz || null, newsletter: !!b.newsletter || !!a.newsletter, source: a.source || source, status: 'pending', consentAt: jetzt },
+      });
+    }
+    ctx.body = { ok: true };
+  },
+
   async code(ctx) {
     const b = ctx.request.body || {};
     const email = String(b.email || '').trim().toLowerCase();
