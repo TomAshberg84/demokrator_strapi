@@ -11,6 +11,7 @@ module.exports = {
     { method: 'GET', path: '/accounts/me', handler: 'account.me', config: offen },
     { method: 'PUT', path: '/accounts/me', handler: 'account.update', config: offen },
     { method: 'DELETE', path: '/accounts/me', handler: 'account.remove', config: offen },
+    { method: 'GET', path: '/accounts/bestaetigen', handler: 'account.bestaetigen', config: offen },
     { method: 'GET', path: '/accounts/unsubscribe', handler: 'account.unsubscribe', config: offen },
   ],
 };

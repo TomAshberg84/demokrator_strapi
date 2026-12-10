@@ -3,6 +3,8 @@
 /**
  * Demokrator-Konten: Anmeldung ohne Passwort, per Code an die E-Mail-Adresse.
  *
+ * POST   /api/accounts/eintragen { email, plz?, newsletter?, source?, address? } → Bestätigungslink per Mail
+ * GET    /api/accounts/bestaetigen?token=…   → Adresse bestätigt (Double-Opt-in)
  * POST   /api/accounts/code    { email, plz?, newsletter?, source?, address? } → schickt einen 6-stelligen Code
  * POST   /api/accounts/verify  { email, code }  → { token, account }   (legt das Konto an bzw. meldet an)
  * GET    /api/accounts/me      Bearer-Token     → { account }
@@ -74,59 +76,9 @@ function zuViele(ip) {
   return liste.length > 12;
 }
 
-// ---------- Mails ----------
+// ---------- Mails (Gestaltung in ../mails.js) ----------
 
-const rahmen = (inhalt) => `<!doctype html><html lang="de"><body style="margin:0;background:#fafaf8;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0f0f0f">
-<div style="max-width:520px;margin:0 auto;padding:40px 24px">
-<p style="font-weight:700;letter-spacing:-.01em;font-size:18px;margin:0 0 32px">demokrator</p>
-${inhalt}
-</div></body></html>`;
-
-function codeMail(code, sie, neu) {
-  const du = !sie;
-  const zweck = neu
-    ? `um ${du ? 'dein' : 'Ihr'} Demokrator-Konto anzulegen`
-    : `um ${du ? 'dich' : 'sich'} beim Demokrator anzumelden`;
-  const text = [
-    du ? 'Hallo,' : 'Guten Tag,',
-    '',
-    `${du ? 'dein' : 'Ihr'} Code lautet: ${code}`,
-    '',
-    `${du ? 'Gib' : 'Geben Sie'} ihn ein, ${zweck}. Er ist ${GUELTIG_MIN} Minuten gültig.`,
-    '',
-    `Wenn ${du ? 'du' : 'Sie'} das nicht angefordert ${du ? 'hast' : 'haben'}, ${du ? 'ignoriere' : 'ignorieren Sie'} diese E-Mail einfach.`,
-    '',
-    'Demokrator',
-    site(),
-  ].join('\n');
-  const html = rahmen(`<p style="font-size:16px;line-height:1.5;margin:0 0 20px">${du ? 'Dein' : 'Ihr'} Code:</p>
-<p style="font-size:40px;font-weight:700;letter-spacing:.2em;margin:0 0 24px">${code}</p>
-<p style="font-size:15px;line-height:1.5;color:#3a3a37;margin:0 0 16px">${du ? 'Gib' : 'Geben Sie'} ihn ein, ${zweck}. Er ist ${GUELTIG_MIN} Minuten gültig.</p>
-<p style="font-size:13px;line-height:1.5;color:#6e6e6a;margin:32px 0 0">Wenn ${du ? 'du' : 'Sie'} das nicht angefordert ${du ? 'hast' : 'haben'}, ${du ? 'ignoriere' : 'ignorieren Sie'} diese E-Mail einfach.</p>`);
-  return { subject: `${code} ist ${du ? 'dein' : 'Ihr'} Code für den Demokrator`, text, html };
-}
-
-function willkommenMail(token, sie, newsletter) {
-  const du = !sie;
-  const ab = `${api()}/api/accounts/unsubscribe?token=${token}`;
-  const satz = newsletter
-    ? `Wir schreiben ${du ? 'dir' : 'Ihnen'}, wenn Ergebnisse veröffentlicht werden oder eine neue Befragung startet.`
-    : `E-Mails bekomm${du ? 'st du' : 'en Sie'} von uns nur, wenn ${du ? 'du dich' : 'Sie sich'} anmeld${du ? 'est' : 'en'}.`;
-  const text = [
-    du ? 'Hallo,' : 'Guten Tag,',
-    '',
-    `${du ? 'dein' : 'Ihr'} Demokrator-Konto ist eingerichtet. Dort ${du ? 'siehst du' : 'sehen Sie'} die Ergebnisse der Befragungen: ${site()}/konto/`,
-    satz,
-    '',
-    newsletter ? `Keine E-Mails mehr: ${ab}` : '',
-    'Demokrator',
-  ].join('\n');
-  const html = rahmen(`<p style="font-size:16px;line-height:1.5;margin:0 0 16px">${du ? 'Dein' : 'Ihr'} Demokrator-Konto ist eingerichtet. Dort ${du ? 'siehst du' : 'sehen Sie'} die Ergebnisse der Befragungen.</p>
-<p style="font-size:16px;line-height:1.5;margin:0 0 16px">${satz}</p>
-<p style="margin:0 0 32px"><a href="${site()}/konto/" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#0f0f0f;color:#fafaf8;text-decoration:none;font-weight:600">Zum Konto</a></p>
-${newsletter ? `<p style="font-size:13px;color:#6e6e6a;margin:0"><a href="${ab}" style="color:#6e6e6a">Keine E-Mails mehr</a></p>` : ''}`);
-  return { subject: 'Willkommen beim Demokrator', text, html };
-}
+const mails = require('../mails');
 
 async function senden(to, mail) {
   if (!mailBereit()) {
@@ -144,8 +96,9 @@ async function senden(to, mail) {
 // ---------- Endpunkte ----------
 
 module.exports = {
-  // Vorerst: nach der Befragung nur E-Mail-Adresse und PLZ einsammeln (ohne Code, ohne Mail).
-  // Status bleibt "pending"; bestätigt wird später per Code. Antwort verrät nicht, ob es die Adresse schon gibt.
+  // Nach der Befragung: E-Mail-Adresse und PLZ eintragen, Bestätigungslink per Mail (Double-Opt-in).
+  // Bis zum Klick bleibt der Status "pending"; unbestätigte Einträge löscht ein Cron nach 30 Tagen.
+  // Die Antwort verrät nicht, ob es die Adresse schon gibt.
   async eintragen(ctx) {
     const b = ctx.request.body || {};
     const email = String(b.email || '').trim().toLowerCase();
@@ -158,15 +111,35 @@ module.exports = {
     const a = await db.findOne({ where: { email } });
     const source = String(b.source || '').slice(0, 120) || null;
     const jetzt = new Date();
-    if (!a) {
-      await strapi.documents(UID).create({
-        data: { email, plz: plz || null, newsletter: !!b.newsletter, source, status: 'pending', consentAt: jetzt, token: crypto.randomBytes(24).toString('hex') },
-      });
-    } else if (a.status !== 'verified') {
-      await db.update({
-        where: { id: a.id },
-        data: { plz: plz || a.plz || null, newsletter: !!b.newsletter || !!a.newsletter, source: a.source || source, status: 'pending', consentAt: jetzt },
-      });
+    if (a?.status === 'verified') {
+      // schon bestätigt: nichts ändern, keine Mail
+      ctx.body = { ok: true };
+      return;
+    }
+    // Höchstens eine Bestätigungsmail pro Minute und 5 pro Tag je Adresse
+    const heute = a?.lastSentAt && new Date(a.lastSentAt).toDateString() === jetzt.toDateString();
+    const darfSenden =
+      !a?.lastSentAt || ((jetzt - new Date(a.lastSentAt)) / 1000 >= MIN_ABSTAND_S && !(heute && (a.sendsToday || 0) >= MAX_MAILS_TAG));
+    const token = a?.token || crypto.randomBytes(24).toString('hex');
+    const daten = {
+      plz: plz || a?.plz || null,
+      newsletter: !!b.newsletter || !!a?.newsletter,
+      source: a?.source || source,
+      status: 'pending',
+      token,
+      ...(darfSenden ? { lastSentAt: jetzt, sendsToday: heute ? (a.sendsToday || 0) + 1 : 1 } : {}),
+    };
+    if (a) await db.update({ where: { id: a.id }, data: daten });
+    else await strapi.documents(UID).create({ data: { email, ...daten } });
+
+    if (darfSenden) {
+      try {
+        const link = `${api()}/api/accounts/bestaetigen?token=${token}&a=${b.address === 'du' ? 'du' : 'Sie'}`;
+        await senden(email, mails.bestaetigenMail({ link, du: b.address === 'du', site: site() }));
+      } catch (e) {
+        // Eintrag bleibt; die Mail kann beim nächsten Eintragen erneut verschickt werden
+        strapi.log.warn(`[konto] Bestätigungsmail fehlgeschlagen: ${e.message}`);
+      }
     }
     ctx.body = { ok: true };
   },
@@ -219,7 +192,7 @@ module.exports = {
 
     try {
       if (nurLog() && !mailBereit()) strapi.log.info(`[konto] Code für ${email}: ${code}`);
-      await senden(email, codeMail(code, sie, neu));
+      await senden(email, mails.codeMail({ code, du: !sie, neu, minuten: GUELTIG_MIN, site: site() }));
     } catch (e) {
       strapi.log.error(`[konto] Mailversand fehlgeschlagen: ${e.message}`);
       return ctx.internalServerError('Mail konnte nicht gesendet werden');
@@ -253,7 +226,7 @@ module.exports = {
 
     if (neu) {
       try {
-        await senden(email, willkommenMail(token, b.address === 'Sie', !!a.newsletter));
+        await senden(email, mails.willkommenMail({ abmelden: `${api()}/api/accounts/unsubscribe?token=${token}`, du: b.address !== 'Sie', newsletter: !!a.newsletter, site: site() }));
       } catch (e) {
         strapi.log.warn(`[konto] Willkommensmail fehlgeschlagen: ${e.message}`);
       }
@@ -300,11 +273,37 @@ module.exports = {
       await strapi.db.query(UID).update({ where: { id: a.id }, data: { newsletter: false, newsletterOffAt: new Date() } });
     }
     ctx.type = 'html';
-    ctx.body = `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Abgemeldet – Demokrator</title>
-<body style="margin:0;background:#fafaf8;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:#0f0f0f"><div style="max-width:520px;margin:0 auto;padding:64px 24px">
-<p style="font-weight:700;font-size:18px;margin:0 0 32px">demokrator</p>
-<h1 style="font-size:32px;margin:0 0 16px">${a ? 'Keine E-Mails mehr.' : 'Link ungültig.'}</h1>
-<p style="font-size:16px;line-height:1.5;color:#3a3a37">${a ? 'Diese Adresse bekommt keine E-Mails mehr vom Demokrator. Das Konto bleibt bestehen; löschen lässt es sich unter „Konto“.' : 'Dieser Link ist ungültig.'}</p>
-<p><a href="${site()}/konto/" style="color:#ff5b3a">Zum Konto</a></p></div></body></html>`;
+    ctx.body = mails.seite({
+      site: site(),
+      titel: a ? 'Keine E-Mails mehr.' : 'Link ungültig.',
+      text: a
+        ? 'Diese Adresse bekommt keine E-Mails mehr vom Demokrator. Das Konto bleibt bestehen; löschen lässt es sich unter „Konto“.'
+        : 'Dieser Link ist ungültig oder abgelaufen.',
+      link: `${site()}/konto/`,
+      linkText: 'Zum Konto',
+    });
+  },
+
+  // Link aus der Bestätigungsmail: Adresse bestätigt (Einwilligung mit Zeitpunkt)
+  async bestaetigen(ctx) {
+    const token = String(ctx.query.token || '');
+    const sie = ctx.query.a !== 'du';
+    const db = strapi.db.query(UID);
+    const a = token.length >= 32 ? await db.findOne({ where: { token } }) : null;
+    if (a && a.status !== 'verified' && a.status !== 'deleted') {
+      const jetzt = new Date();
+      await db.update({ where: { id: a.id }, data: { status: 'verified', verifiedAt: jetzt, consentAt: jetzt } });
+    }
+    ctx.type = 'html';
+    ctx.body = mails.seite({
+      site: site(),
+      titel: a ? 'Bestätigt.' : 'Link ungültig.',
+      akzent: a ? 'Danke!' : undefined,
+      text: a
+        ? `Wir schicken ${sie ? 'Ihnen' : 'dir'} die Ergebnisse, sobald die Befragung ausgewertet ist. ${sie ? 'Ihre' : 'Deine'} Antwort bleibt anonym.`
+        : 'Dieser Link ist ungültig oder abgelaufen. Unbestätigte Einträge löschen wir nach 30 Tagen.',
+      link: site(),
+      linkText: 'Zur Website',
+    });
   },
 };
