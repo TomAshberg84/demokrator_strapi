@@ -47,8 +47,25 @@ async function seedOnce(uid, entries, keyOf) {
   return created;
 }
 
+/**
+ * Einmalige Korrektur: Die Masterfrage wurde mit dem Pfad 'politik-zufriedenheit' angelegt,
+ * den das Befragungs-Backend nicht kennt (500 – die Befragung startete nicht). Bekannt ist
+ * 'demokrator'. Läuft nur einmal, damit ein später bewusst gesetzter Pfad bleibt.
+ */
+async function backendPfadKorrigieren() {
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = 'fix:backendPath-demokrator';
+  if (await store.get({ key: flag })) return;
+  const { count } = await strapi.db
+    .query('api::survey.survey')
+    .updateMany({ where: { backendPath: 'politik-zufriedenheit' }, data: { backendPath: 'demokrator' } });
+  if (count) strapi.log.info(`Befragung: backendPath bei ${count} Einträgen auf 'demokrator' korrigiert`);
+  await store.set({ key: flag, value: true });
+}
+
 module.exports = async () => {
   await setPublicReadPermissions();
+  await backendPfadKorrigieren();
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),
