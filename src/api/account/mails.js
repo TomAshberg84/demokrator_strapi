@@ -14,17 +14,14 @@ const BREIT = "'Arial Black','Helvetica Neue',Helvetica,Arial,sans-serif";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-/** Hörwellen-Logo: vier Balken wie auf der Website */
-const logo = () => {
-  const balken = [10, 18, 14, 22]
-    .map(
-      (h) =>
-        `<td valign="middle" style="padding:0 1.5px"><div style="width:3px;height:${h}px;background:${FARBE.akzent};border-radius:2px;font-size:0;line-height:0">&nbsp;</div></td>`,
-    )
-    .join('');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${balken}
+/**
+ * Hörwellen-Logo: die vier Balken als Bild (von der Website), der Schriftzug als Text.
+ * Als Bild, weil Mailprogramme im Dunkelmodus HTML-Farben umrechnen – aus Orange wurde dort Rot.
+ */
+const logo = (site) =>
+  `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td valign="middle"><img src="${esc(site)}/mail/logo.png" width="18" height="22" alt="" style="display:block;border:0;outline:none"></td>
 <td valign="middle" style="padding-left:9px;font:800 19px/1 ${SCHRIFT};letter-spacing:-.02em;color:${FARBE.tinte}">demokrator</td></tr></table>`;
-};
 
 /** Großer Knopf (Outlook-fest über Tabelle) */
 const knopf = (href, text, { dunkel = false } = {}) =>
@@ -66,7 +63,7 @@ function rahmen({ vorschau, label, titel, akzent, inhalt, fuss = '', site }) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${FARBE.papier}">
 <tr><td align="center" style="padding:36px 14px 48px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px">
-    <tr><td style="padding:0 6px 22px"><a href="${esc(site)}" style="text-decoration:none">${logo()}</a></td></tr>
+    <tr><td style="padding:0 6px 22px"><a href="${esc(site)}" style="text-decoration:none">${logo(site)}</a></td></tr>
     <tr><td class="karte" style="background:${FARBE.karte};border:1px solid ${FARBE.linie};border-radius:18px;padding:44px 40px">
       ${label ? `<p style="margin:0 0 14px;font:600 12px/1 ui-monospace,'SF Mono',Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;color:${FARBE.grau}">${esc(label)}</p>` : ''}
       <h1 class="titel" style="margin:0 0 26px;font:900 42px/0.98 ${BREIT};letter-spacing:-.03em;text-transform:uppercase;color:${FARBE.tinte}">${esc(titel)}${
@@ -140,20 +137,17 @@ function codeMail({ code, du, neu, minuten, site }) {
     'Demokrator',
     site,
   ].join('\n');
-  const ziffern = String(code)
-    .split('')
-    .map(
-      (z) =>
-        `<td style="padding:0 3px"><div style="width:46px;height:60px;border:1px solid ${FARBE.linie};border-radius:12px;background:${FARBE.papier};font:800 30px/60px ${SCHRIFT};text-align:center;color:${FARBE.tinte}">${esc(z)}</div></td>`,
-    )
-    .join('');
   const html = rahmen({
     site,
     vorschau: `${code} – gültig ${minuten} Minuten.`,
     label: neu ? 'Konto anlegen' : 'Anmelden',
     titel: t('Dein Code.', 'Ihr Code.'),
     inhalt: [
-      `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px -3px"><tr>${ziffern}</tr></table>`,
+      // Ein zusammenhängender Text statt Einzelkästchen: lässt sich markieren und kopieren.
+      `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 40px"><tr>
+<td style="border:1px solid ${FARBE.linie};border-radius:14px;background:${FARBE.papier};padding:18px 26px">
+<span style="font:800 38px/1 ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.18em;color:${FARBE.tinte};-webkit-user-select:all;user-select:all">${esc(code)}</span>
+</td></tr></table>`,
       absatz(`${t('Gib', 'Geben Sie')} ihn ein, ${zweck}. Er ist ${minuten} Minuten gültig.`),
     ].join('\n'),
     fuss: `<p style="margin:0 0 10px">${t('Nicht angefordert? Dann ignoriere', 'Nicht angefordert? Dann ignorieren Sie')} diese E-Mail einfach – ohne Code passiert nichts.</p>`,
@@ -197,7 +191,7 @@ function seite({ titel, akzent, text, link, linkText, site }) {
   return `<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(titel)} – Demokrator</title></head>
 <body style="margin:0;background:${FARBE.papier};color:${FARBE.tinte}">
 <div style="max-width:560px;margin:0 auto;padding:72px 24px">
-<div style="margin:0 0 56px"><a href="${esc(site)}" style="text-decoration:none">${logo()}</a></div>
+<div style="margin:0 0 56px"><a href="${esc(site)}" style="text-decoration:none">${logo(site)}</a></div>
 <h1 style="margin:0 0 24px;font:900 clamp(40px,9vw,64px)/0.95 ${BREIT};letter-spacing:-.03em;text-transform:uppercase">${esc(titel)}${
     akzent ? `<br><span style="font:italic 400 clamp(40px,9vw,64px)/1.05 Georgia,serif;text-transform:none;color:${FARBE.akzent}">${esc(akzent)}</span>` : ''
   }</h1>
