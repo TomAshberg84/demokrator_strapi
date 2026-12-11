@@ -46,7 +46,7 @@ function einstellungen(s) {
     aktiv: s.fourtytwo !== false,
     test,
     audio_speichern: test,
-    stimmabdruck: test,
+    stimmabdruck: true,
     ...(s.municipality?.slug ? { kunde: s.municipality.slug } : {}),
   };
 }
