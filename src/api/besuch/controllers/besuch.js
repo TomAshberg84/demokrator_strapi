@@ -5,7 +5,8 @@
  *   { a: 's', p: '/pfad', r: 'referrer', q: 'utm_source', w: 1280, s: 'seitenkennung' }  Seitenaufruf
  *   { a: 'h', s: 'seitenkennung' }                                                         noch da (alle 30 s, solange sichtbar)
  *   { a: 'b', p: '/pfad', s: 'kennung' }                                                   Befragung abgeschickt
- * Antwortet immer 204 – auch bei Bots oder ungültigen Daten (verrät nichts).
+ * Antwortet immer 204 – auch bei Bots oder ungültigen Daten. Kopfzeile X-Statistik nennt nur den Grund
+ * (ok, bot, herkunft, bremse, daten, fehler) – zur Fehlersuche, ohne Daten preiszugeben.
  */
 
 const { tagVon, besucherKennung, ort, BOT, geraet, ipVon } = require('../../../lib/statistik');
@@ -38,57 +39,73 @@ const text = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
 module.exports = {
   async hit(ctx) {
     ctx.status = 204;
-    const ua = ctx.get('user-agent') || '';
-    const herkunft = host(ctx.get('origin') || ctx.get('referer') || '');
-    if (!ua || BOT.test(ua) || !EIGENE.test(herkunft)) return;
-    const ip = ipVon(ctx);
-    if (zuViele(ip)) return;
-
-    let b = ctx.request.body;
-    if (typeof b === 'string') {
-      try {
-        b = JSON.parse(b);
-      } catch {
-        return;
-      }
+    const grund = (g) => ctx.set('X-Statistik', g);
+    ctx.set('Access-Control-Expose-Headers', 'X-Statistik');
+    try {
+      grund(await zaehlen(ctx));
+    } catch (e) {
+      strapi.log.error(`statistik: ${e.message}`);
+      grund('fehler');
     }
-    if (!b || typeof b !== 'object') return;
-    const seite = text(b.s, 32).replace(/[^\w-]/g, '');
-    const jetzt = Date.now();
-    const db = strapi.db.query(UID);
-
-    if (b.a === 'h') {
-      if (!seite) return;
-      const tag = tagVon(jetzt);
-      const e = await db.findOne({ where: { seite, tag, art: 'seite' }, select: ['id', 'start'] });
-      // höchstens 30 Minuten pro Seitenaufruf zählen (vergessene Tabs)
-      if (e && jetzt - Number(e.start) < 30 * 60 * 1000) await db.update({ where: { id: e.id }, data: { zuletzt: jetzt } });
-      return;
-    }
-    if (b.a !== 's' && b.a !== 'b') return;
-
-    const pfad = (text(b.p, 300).split(/[?#]/)[0] || '/').replace(/(.)\/$/, '$1');
-    const ref = host(text(b.r, 500));
-    const utm = text(b.q, 60).toLowerCase().replace(/[^\w.-]/g, '');
-    const quelle = utm || (ref && !EIGENE.test(ref) ? ref : null);
-    const o = await ort(ip);
-    await db.create({
-      data: {
-        art: b.a === 'b' ? 'befragung' : 'seite',
-        tag: tagVon(jetzt),
-        start: jetzt,
-        zuletzt: jetzt,
-        pfad,
-        quelle,
-        land: o?.land || null,
-        region: o?.region || null,
-        stadt: o?.stadt || null,
-        lat: o?.lat ?? null,
-        lon: o?.lon ?? null,
-        geraet: geraet(ua, Number(b.w) || 0),
-        besucher: await besucherKennung(ip, ua),
-        seite: seite || null,
-      },
-    });
   },
 };
+
+async function zaehlen(ctx) {
+  const ua = ctx.get('user-agent') || '';
+  const herkunft = host(ctx.get('origin') || ctx.get('referer') || '');
+  if (!ua || BOT.test(ua)) return 'bot';
+  if (!EIGENE.test(herkunft)) return 'herkunft';
+  const ip = ipVon(ctx);
+  if (zuViele(ip)) return 'bremse';
+
+  let b = ctx.request.body;
+  if (typeof b === 'string') {
+    try {
+      b = JSON.parse(b);
+    } catch {
+      return 'daten';
+    }
+  }
+  if (!b || typeof b !== 'object') return 'daten';
+  const seite = text(b.s, 32).replace(/[^\w-]/g, '');
+  const jetzt = Date.now();
+  const db = strapi.db.query(UID);
+
+  if (b.a === 'h') {
+    if (!seite) return 'daten';
+    const tag = tagVon(jetzt);
+    const e = await db.findOne({ where: { seite, tag, art: 'seite' }, select: ['id', 'start'] });
+    // höchstens 30 Minuten pro Seitenaufruf zählen (vergessene Tabs)
+    if (!e) return 'unbekannt';
+    if (jetzt - Number(e.start) < 30 * 60 * 1000) await db.update({ where: { id: e.id }, data: { zuletzt: jetzt } });
+    return 'ok';
+  }
+  if (b.a !== 's' && b.a !== 'b') return 'daten';
+
+  const pfad = (text(b.p, 300).split(/[?#]/)[0] || '/').replace(/(.)\/$/, '$1');
+  const ref = host(text(b.r, 500));
+  const utm = text(b.q, 60)
+    .toLowerCase()
+    .replace(/[^\w.-]/g, '');
+  const quelle = utm || (ref && !EIGENE.test(ref) ? ref : null);
+  const o = await ort(ip);
+  await db.create({
+    data: {
+      art: b.a === 'b' ? 'befragung' : 'seite',
+      tag: tagVon(jetzt),
+      start: jetzt,
+      zuletzt: jetzt,
+      pfad,
+      quelle,
+      land: o?.land || null,
+      region: o?.region || null,
+      stadt: o?.stadt || null,
+      lat: o?.lat ?? null,
+      lon: o?.lon ?? null,
+      geraet: geraet(ua, Number(b.w) || 0),
+      besucher: await besucherKennung(ip, ua),
+      seite: seite || null,
+    },
+  });
+  return o ? 'ok' : 'ok-ohne-ort';
+}

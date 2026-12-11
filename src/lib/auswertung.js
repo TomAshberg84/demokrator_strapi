@@ -155,7 +155,14 @@ async function analytics(z) {
     quellen: top(zaehle([...besuche.values()], (b) => b.quelle || 'Direkt', (b) => b.seiten), 10),
     orte,
     punkte: punkte.slice(0, 2000),
-    laender: top(zaehle(seiten, (x) => x.land || null), 10),
+    laender: top(zaehle(seiten, (x) => x.land || '??'), 10),
+    // Ortsdienst: Anteil der Aufrufe mit bekanntem Land (0 → KAMATA_URL/KAMATA_KEY fehlen oder Kamata antwortet nicht)
+    ortsdienst: { mitOrt: seiten.filter((x) => x.land).length, gesamt: seiten.length, eingerichtet: !!process.env.KAMATA_URL },
+    // Letzte Aktivität (ohne Kennzeichen): jüngste Seitenaufrufe nach letzter Aktivität
+    letzte: [...seiten]
+      .sort((a, b) => b.zuletzt - a.zuletzt)
+      .slice(0, 12)
+      .map((x) => ({ start: x.start, zuletzt: x.zuletzt, pfad: x.pfad, geraet: x.geraet, land: x.land || null, stadt: x.stadt || null })),
     geraete: top(zaehle(seiten, (x) => x.geraet || null), 3),
     konten: await konten(z, r, jetzt),
   };
