@@ -21,6 +21,7 @@
  */
 
 const crypto = require('node:crypto');
+const { sende } = require('../../../lib/mail');
 
 const UID = 'api::account.account';
 const GUELTIG_MIN = 15;
@@ -104,7 +105,7 @@ async function senden(to, mail) {
     e.code = 'KEIN_MAIL';
     throw e;
   }
-  await strapi.plugin('email').service('email').send({ to, ...mail });
+  await sende({ to, ...mail });
 }
 
 // ---------- Endpunkte ----------

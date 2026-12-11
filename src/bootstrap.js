@@ -82,23 +82,14 @@ async function teilnahmenNachtragen() {
   await store.set({ key: flag, value: true });
 }
 
-/**
- * Super-Admin für management.demokrator.org aus MANAGEMENT_ADMIN_EMAIL: wird angelegt und bekommt eine
- * Einladung (Link zum Festlegen von Passwort und Zwei-Faktor). Abgelaufene Einladungen werden neu verschickt.
- */
+/** Super-Admin für management.demokrator.org aus MANAGEMENT_ADMIN_EMAIL (optional): wird angelegt, falls es ihn nicht gibt. */
 async function superAdmin() {
   const email = String(process.env.MANAGEMENT_ADMIN_EMAIL || '').trim().toLowerCase();
   if (!email) return;
-  const { einladen, UID } = require('./lib/einladung');
-  const db = strapi.db.query(UID);
-  let u = await db.findOne({ where: { email } });
-  if (!u) {
-    // Anlegen löst über die Lifecycle-Regel die Einladung aus
-    await strapi.documents(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen' } });
-    return;
-  }
-  // Noch nicht eingerichtet und Einladung abgelaufen → neue Einladung
-  if (u.status === 'eingeladen' && (!u.einladungBis || new Date(u.einladungBis) < new Date())) await einladen(strapi, u);
+  const UID = 'api::management.management-user';
+  if (await strapi.db.query(UID).findOne({ where: { email } })) return;
+  await strapi.db.query(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen' } });
+  strapi.log.info(`[management] Super-Admin ${email} angelegt`);
 }
 
 module.exports = async () => {

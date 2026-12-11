@@ -1,0 +1,12 @@
+{
+  "name": "management",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demokrator: Benutzer für management.demokrator.org verwalten (eigener Menüpunkt „Management“).",
+  "strapi": { "kind": "plugin", "name": "management", "displayName": "Management" },
+  "exports": {
+    "./package.json": "./package.json",
+    "./strapi-admin": { "import": "./admin/src/index.jsx", "default": "./admin/src/index.jsx" },
+    "./strapi-server": { "require": "./strapi-server.js", "default": "./strapi-server.js" }
+  }
+}

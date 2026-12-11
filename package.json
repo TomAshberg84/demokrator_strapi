@@ -15,6 +15,7 @@
     "@strapi/provider-email-nodemailer": "5.61.0",
     "@strapi/strapi": "5.61.0",
     "better-sqlite3": "11.3.0",
+    "nodemailer": "^10.0.9",
     "pg": "^8.23.1",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",

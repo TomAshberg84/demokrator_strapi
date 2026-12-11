@@ -1,33 +1,37 @@
 'use strict';
 
 /**
- * management.demokrator.org – Anmeldung mit Passwort + Zwei-Faktor (Authenticator-App) und Auswertungen.
+ * management.demokrator.org – Anmeldung ohne Passwort: Code per E-Mail + Code aus der Authenticator-App.
+ * Benutzer legt man in Strapi unter „Management → Benutzer“ an; die E-Mail-Adresse genügt.
  *
- * POST /api/management/einrichten/start  { token }                    → { email, name, otpauth, geheimnis }
- * POST /api/management/einrichten        { token, code }              → { token, benutzer }   (App verbunden, Einladung abgeschlossen)
- * POST /api/management/login             { email }                    → { ok }  schickt einen Code per E-Mail (verrät nicht, ob es die Adresse gibt)
- * POST /api/management/login/code        { email, code, totp }        → { token, benutzer }   (Code aus der E-Mail + Code aus der App)
- * GET  /api/management/me                                             → { benutzer }
- * GET  /api/management/analytics?zeitraum=live|heute|7t|30t|1j        → Kennzahlen (nur superadmin)
+ * POST /api/management/login        { email }               → { ok, ersteinrichtung }  Code per E-Mail
+ *                                                             403 „Sie sind nicht authentifiziert.“ für unbekannte/gesperrte Adressen
+ * POST /api/management/login/code   { email, code, totp? }  → { token, benutzer }  (App schon verbunden: beide Codes)
+ *                                                           → { einrichten, otpauth, geheimnis }  (erstes Mal: App verbinden)
+ * POST /api/management/einrichten   { einrichten, totp }    → { token, benutzer }  (App verbunden)
+ * GET  /api/management/me                                   → { benutzer }
+ * GET  /api/management/analytics?zeitraum=live|heute|7t|30t|1j  (nur superadmin)
  *
- * Kein Passwort. Sitzung: HMAC-signiertes Token, 12 Stunden. E-Mail-Code 10 Minuten gültig. Nach 5 Fehlversuchen 15 Minuten gesperrt.
- * Bürgerkonten erscheinen hier nur als Zahlen – keine E-Mail-Adressen.
+ * Sitzung: HMAC-signiertes Token, 12 Stunden. E-Mail-Code 10 Minuten. Nach 5 Fehlversuchen 15 Minuten gesperrt.
+ * Bürgerkonten erscheinen hier nur als Zahlen.
  */
 
 const crypto = require('node:crypto');
 const totp = require('../../../lib/totp');
 const { analytics } = require('../../../lib/auswertung');
 const mails = require('../../account/mails');
+const { sende } = require('../../../lib/mail');
 
 const UID = 'api::management.management-user';
 const SITZUNG_S = 12 * 3600;
+const EINRICHTEN_S = 10 * 60;
 const CODE_MIN = 10;
-const mailCodeHash = (email, code) => crypto.createHmac('sha256', geheim()).update(`m-code:${email}:${code}`).digest('hex');
+const NICHT = 'Sie sind nicht authentifiziert.';
 
 const geheim = () => process.env.MANAGEMENT_SECRET || process.env.APP_KEYS || 'demokrator-dev';
 const sig = (art, daten) => crypto.createHmac('sha256', geheim()).update(`${art}:${daten}`).digest('base64url');
 const gleich = (a, b) => !!a && !!b && a.length === b.length && crypto.timingSafeEqual(Buffer.from(a), Buffer.from(b));
-const sha = (s) => crypto.createHash('sha256').update(String(s)).digest('hex');
+const mailCodeHash = (email, code) => crypto.createHmac('sha256', geheim()).update(`m-code:${email}:${code}`).digest('hex');
 
 function token(art, id, dauer) {
   const daten = `${id}.${Math.floor(Date.now() / 1000) + dauer}`;
@@ -45,6 +49,7 @@ const zuViele = (ip) => {
   const jetzt = Date.now();
   const e = versuche.get(ip);
   if (!e || e.bis < jetzt) {
+    if (versuche.size > 20000) versuche.clear();
     versuche.set(ip, { n: 1, bis: jetzt + 600000 });
     return false;
   }
@@ -52,116 +57,120 @@ const zuViele = (ip) => {
 };
 
 const oeffentlich = (u) => ({ email: u.email, name: u.name || null, rolle: u.rolle, ags: u.ags || null, land: u.land || null });
+const db = () => strapi.db.query(UID);
+const gesperrt = (u) => u.gesperrtBis && new Date(u.gesperrtBis) > new Date();
+const eingerichtet = (u) => u.status === 'aktiv' && !!u.totpGeheim;
 
 async function benutzer(ctx) {
   const m = /^Bearer (.+)$/.exec(ctx.request.header.authorization || '');
   const id = m && pruefeToken('m-sitzung', m[1]);
   if (!id) return null;
-  const u = await strapi.db.query(UID).findOne({ where: { id } });
-  return u && u.status === 'aktiv' ? u : null;
+  const u = await db().findOne({ where: { id } });
+  return u && eingerichtet(u) ? u : null;
 }
 
 async function fehlversuch(u) {
   const n = (u.fehlversuche || 0) + 1;
-  await strapi.db.query(UID).update({
+  await db().update({
     where: { id: u.id },
-    data: n >= 5 ? { fehlversuche: 0, gesperrtBis: new Date(Date.now() + 15 * 60000) } : { fehlversuche: n },
+    data: n >= 5 ? { fehlversuche: 0, gesperrtBis: new Date(Date.now() + 15 * 60000), codeHash: null } : { fehlversuche: n },
   });
-}
-const gesperrt = (u) => u.gesperrtBis && new Date(u.gesperrtBis) > new Date();
-
-async function einladungVon(t) {
-  const roh = String(t || '');
-  if (roh.length < 40) return null;
-  const u = await strapi.db.query(UID).findOne({ where: { einladungHash: sha(roh) } });
-  if (!u || !u.einladungBis || new Date(u.einladungBis) < new Date() || u.status === 'gesperrt') return null;
-  return u;
 }
 
 async function anmelden(u) {
-  const neu = await strapi.db.query(UID).update({
+  const neu = await db().update({
     where: { id: u.id },
-    data: { fehlversuche: 0, gesperrtBis: null, lastLoginAt: new Date(), logins: (u.logins || 0) + 1 },
+    data: { fehlversuche: 0, gesperrtBis: null, codeHash: null, codeBis: null, lastLoginAt: new Date(), logins: (u.logins || 0) + 1 },
   });
   return { token: token('m-sitzung', u.id, SITZUNG_S), benutzer: oeffentlich(neu) };
 }
 
+const nichtErlaubt = (ctx) => {
+  ctx.status = 403;
+  ctx.body = { error: { status: 403, name: 'NichtAuthentifiziert', message: NICHT } };
+};
+
 module.exports = {
-  async einrichtenStart(ctx) {
-    if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
-    const u = await einladungVon((ctx.request.body || {}).token);
-    if (!u) return ctx.badRequest('Einladung ungültig oder abgelaufen');
-    let geheimnis = u.totpGeheim ? totp.entschluessle(u.totpGeheim) : null;
-    if (!geheimnis) {
-      geheimnis = totp.neuesGeheimnis();
-      await strapi.db.query(UID).update({ where: { id: u.id }, data: { totpGeheim: totp.verschluessle(geheimnis) } });
-    }
-    ctx.body = { email: u.email, name: u.name || null, otpauth: totp.otpauth(geheimnis, u.email), geheimnis };
-  },
-
-  async einrichten(ctx) {
-    if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
-    const b = ctx.request.body || {};
-    const u = await einladungVon(b.token);
-    if (!u || !u.totpGeheim) return ctx.badRequest('Einladung ungültig oder abgelaufen');
-    if (!totp.pruefe(totp.entschluessle(u.totpGeheim), b.code)) return ctx.badRequest('Der Code aus der App stimmt nicht');
-    await strapi.db.query(UID).update({ where: { id: u.id }, data: { status: 'aktiv', einladungHash: null, einladungBis: null } });
-    ctx.body = await anmelden(u);
-  },
-
   async login(ctx) {
     if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
     const email = String((ctx.request.body || {}).email || '').trim().toLowerCase();
-    ctx.body = { ok: true }; // immer gleiche Antwort
-    const u = email ? await strapi.db.query(UID).findOne({ where: { email } }) : null;
-    if (!u || u.status !== 'aktiv' || !u.totpGeheim || gesperrt(u)) return;
-    if (u.codeGesendet && Date.now() - new Date(u.codeGesendet).getTime() < 60000) return; // höchstens 1 Mail pro Minute
-    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
-    await strapi.db.query(UID).update({
-      where: { id: u.id },
-      data: { codeHash: mailCodeHash(email, code), codeBis: new Date(Date.now() + CODE_MIN * 60000), codeGesendet: new Date() },
-    });
-    const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
-    if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) return strapi.log.info(`[management] Code für ${email}: ${code}`);
-    try {
-      await strapi.plugin('email').service('email').send({ to: email, ...mails.managementCodeMail({ code, minuten: CODE_MIN, site }) });
-    } catch (e) {
-      strapi.log.error(`[management] Code-Mail fehlgeschlagen: ${e.message}`);
+    const u = email ? await db().findOne({ where: { email } }) : null;
+    if (!u || u.status === 'gesperrt') return nichtErlaubt(ctx);
+    if (gesperrt(u)) return ctx.tooManyRequests('Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen');
+
+    const ersteinrichtung = !eingerichtet(u);
+    const kuerzlich = u.codeGesendet && Date.now() - new Date(u.codeGesendet).getTime() < 60000 && u.codeBis && new Date(u.codeBis) > new Date();
+    if (!kuerzlich) {
+      const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+      await db().update({
+        where: { id: u.id },
+        data: { codeHash: mailCodeHash(email, code), codeBis: new Date(Date.now() + CODE_MIN * 60000), codeGesendet: new Date() },
+      });
+      const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
+      if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) strapi.log.info(`[management] Code für ${email}: ${code}`);
+      else {
+        try {
+          await sende({ to: email, ...mails.managementCodeMail({ code, minuten: CODE_MIN, site, ersteinrichtung }) });
+        } catch (e) {
+          strapi.log.error(`[management] Code-Mail fehlgeschlagen: ${e.message}`);
+          return ctx.internalServerError('E-Mail konnte nicht gesendet werden');
+        }
+      }
     }
+    ctx.body = { ok: true, ersteinrichtung };
   },
 
   async loginCode(ctx) {
     if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
     const b = ctx.request.body || {};
     const email = String(b.email || '').trim().toLowerCase();
-    const u = email ? await strapi.db.query(UID).findOne({ where: { email } }) : null;
-    if (!u || u.status !== 'aktiv' || !u.totpGeheim || !u.codeHash) return ctx.badRequest('Code ungültig – bitte einen neuen anfordern');
+    const u = email ? await db().findOne({ where: { email } }) : null;
+    if (!u || u.status === 'gesperrt') return nichtErlaubt(ctx);
     if (gesperrt(u)) return ctx.tooManyRequests('Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen');
-    if (!u.codeBis || new Date(u.codeBis) < new Date()) return ctx.badRequest('Code abgelaufen – bitte einen neuen anfordern');
-    const mailOk = gleich(mailCodeHash(email, String(b.code || '').replace(/\D/g, '')), u.codeHash);
-    const appOk = totp.pruefe(totp.entschluessle(u.totpGeheim), b.totp);
-    if (!mailOk || !appOk) {
+    if (!u.codeHash || !u.codeBis || new Date(u.codeBis) < new Date()) return ctx.badRequest('Code abgelaufen – bitte einen neuen anfordern');
+    if (!gleich(mailCodeHash(email, String(b.code || '').replace(/\D/g, '')), u.codeHash)) {
       await fehlversuch(u);
-      return ctx.badRequest(!mailOk ? 'Der Code aus der E-Mail stimmt nicht' : 'Der Code aus der Authenticator-App stimmt nicht');
+      return ctx.badRequest('Der Code aus der E-Mail stimmt nicht');
     }
-    await strapi.db.query(UID).update({ where: { id: u.id }, data: { codeHash: null, codeBis: null } });
-    ctx.body = await anmelden(u);
+
+    if (eingerichtet(u)) {
+      if (!totp.pruefe(totp.entschluessle(u.totpGeheim), b.totp)) {
+        await fehlversuch(u);
+        return ctx.badRequest('Der Code aus der Authenticator-App stimmt nicht');
+      }
+      ctx.body = await anmelden(u);
+      return;
+    }
+
+    // Erstes Mal: E-Mail bestätigt → neues App-Geheimnis, App verbinden
+    const geheimnis = totp.neuesGeheimnis();
+    await db().update({ where: { id: u.id }, data: { totpGeheim: totp.verschluessle(geheimnis), codeHash: null, codeBis: null, fehlversuche: 0 } });
+    ctx.body = { einrichten: token('m-einrichten', u.id, EINRICHTEN_S), otpauth: totp.otpauth(geheimnis, u.email), geheimnis };
+  },
+
+  async einrichten(ctx) {
+    if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
+    const b = ctx.request.body || {};
+    const id = pruefeToken('m-einrichten', b.einrichten);
+    const u = id ? await db().findOne({ where: { id } }) : null;
+    if (!u || u.status === 'gesperrt' || !u.totpGeheim) return ctx.badRequest('Einrichtung abgelaufen – bitte neu anmelden');
+    if (!totp.pruefe(totp.entschluessle(u.totpGeheim), b.totp)) return ctx.badRequest('Der Code aus der Authenticator-App stimmt nicht');
+    await db().update({ where: { id: u.id }, data: { status: 'aktiv' } });
+    ctx.body = await anmelden({ ...u, status: 'aktiv' });
   },
 
   async me(ctx) {
     const u = await benutzer(ctx);
-    if (!u) return ctx.unauthorized('Nicht angemeldet');
+    if (!u) return ctx.unauthorized(NICHT);
     ctx.body = { benutzer: oeffentlich(u) };
   },
 
   async analytics(ctx) {
     const u = await benutzer(ctx);
-    if (!u) return ctx.unauthorized('Nicht angemeldet');
+    if (!u) return ctx.unauthorized(NICHT);
     if (u.rolle !== 'superadmin') return ctx.forbidden('Nur für Super-Admins');
     const z = String(ctx.query.zeitraum || 'heute');
     if (!['live', 'heute', '7t', '30t', '1j'].includes(z)) return ctx.badRequest('Zeitraum unbekannt');
     ctx.body = await analytics(z);
   },
 };
-
-module.exports.sha = sha;

@@ -5,7 +5,7 @@
     "singularName": "management-user",
     "pluralName": "management-users",
     "displayName": "Management-Benutzer",
-    "description": "Zugänge zu management.demokrator.org (Code per E-Mail + Zwei-Faktor per Authenticator-App, kein Passwort). Rollen: superadmin, kommune (mit Gemeindeschlüssel), land (mit Landesschlüssel). Getrennt von den Bürgerkonten. Neue Benutzer werden eingeladen und verbinden ihre Authenticator-App selbst. Neu anlegen = Einladung per E-Mail. „einladungSenden“ anhaken und speichern = neue Einladung (setzt den Zwei-Faktor zurück)."
+    "description": "Zugänge zu management.demokrator.org. Verwaltet in Strapi unter „Management → Benutzer“. Es reicht die E-Mail-Adresse: Beim ersten Anmelden kommt ein Code per E-Mail, danach wird die Authenticator-App verbunden. Status: eingeladen = App noch nicht verbunden, aktiv, gesperrt."
   },
   "options": {
     "draftAndPublish": false
@@ -50,10 +50,6 @@
       "default": "eingeladen",
       "required": true
     },
-    "einladungSenden": {
-      "type": "boolean",
-      "default": false
-    },
     "lastLoginAt": {
       "type": "datetime"
     },
@@ -63,14 +59,6 @@
     },
     "totpGeheim": {
       "type": "text",
-      "private": true
-    },
-    "einladungHash": {
-      "type": "string",
-      "private": true
-    },
-    "einladungBis": {
-      "type": "datetime",
       "private": true
     },
     "fehlversuche": {
@@ -93,6 +81,14 @@
     "codeGesendet": {
       "type": "datetime",
       "private": true
+    }
+  },
+  "pluginOptions": {
+    "content-manager": {
+      "visible": false
+    },
+    "content-type-builder": {
+      "visible": false
     }
   }
 }

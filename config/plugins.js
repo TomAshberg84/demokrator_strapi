@@ -2,6 +2,8 @@
 // SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, EMAIL_FROM, optional EMAIL_REPLY_TO.
 // Ohne SMTP_HOST bleibt der Standardanbieter von Strapi (Cloud) aktiv.
 module.exports = ({ env }) => ({
+  // Eigener Menüpunkt „Management → Benutzer“ (src/plugins/management)
+  management: { enabled: true, resolve: './src/plugins/management' },
   ...(env('SMTP_HOST')
     ? {
         email: {

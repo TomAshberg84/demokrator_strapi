@@ -634,13 +634,21 @@ export interface ApiManagementManagementUser
   extends Struct.CollectionTypeSchema {
   collectionName: 'management_users';
   info: {
-    description: 'Zug\u00E4nge zu management.demokrator.org (Code per E-Mail + Zwei-Faktor per Authenticator-App, kein Passwort). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und verbinden ihre Authenticator-App selbst. Neu anlegen = Einladung per E-Mail. \u201EeinladungSenden\u201C anhaken und speichern = neue Einladung (setzt den Zwei-Faktor zur\u00FCck).';
+    description: 'Zug\u00E4nge zu management.demokrator.org. Verwaltet in Strapi unter \u201EManagement \u2192 Benutzer\u201C. Es reicht die E-Mail-Adresse: Beim ersten Anmelden kommt ein Code per E-Mail, danach wird die Authenticator-App verbunden. Status: eingeladen = App noch nicht verbunden, aktiv, gesperrt.';
     displayName: 'Management-Benutzer';
     pluralName: 'management-users';
     singularName: 'management-user';
   };
   options: {
     draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
   };
   attributes: {
     ags: Schema.Attribute.String &
@@ -653,10 +661,6 @@ export interface ApiManagementManagementUser
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    einladungBis: Schema.Attribute.DateTime & Schema.Attribute.Private;
-    einladungHash: Schema.Attribute.String & Schema.Attribute.Private;
-    einladungSenden: Schema.Attribute.Boolean &
-      Schema.Attribute.DefaultTo<false>;
     email: Schema.Attribute.Email &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
