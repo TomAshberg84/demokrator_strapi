@@ -21,6 +21,12 @@
       "targetField": "name",
       "required": true
     },
+    "ags": {
+      "type": "string",
+      "maxLength": 8,
+      "regex": "^[0-9]{8}$",
+      "unique": true
+    },
     "state": {
       "type": "enumeration",
       "enum": [
