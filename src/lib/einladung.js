@@ -17,11 +17,11 @@ async function einladen(strapi, u, { zuruecksetzen = false } = {}) {
     einladungBis: new Date(Date.now() + TAGE * 86400000),
     einladungSenden: false,
   };
-  // Zurücksetzen: Passwort und Zwei-Faktor neu einrichten
-  if (zuruecksetzen) Object.assign(daten, { status: 'eingeladen', passwortHash: null, totpGeheim: null, fehlversuche: 0, gesperrtBis: null });
+  // Zurücksetzen: Zwei-Faktor neu einrichten
+  if (zuruecksetzen) Object.assign(daten, { status: 'eingeladen', totpGeheim: null, codeHash: null, codeBis: null, fehlversuche: 0, gesperrtBis: null });
   await strapi.db.query(UID).update({ where: { id: u.id }, data: daten });
 
-  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org/management').replace(/\/$/, '');
+  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org').replace(/\/$/, '');
   const link = `${basis}/#/einrichten?t=${roh}`;
   const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
   if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) {

@@ -634,7 +634,7 @@ export interface ApiManagementManagementUser
   extends Struct.CollectionTypeSchema {
   collectionName: 'management_users';
   info: {
-    description: 'Zug\u00E4nge zu management.demokrator.org (Passwort + Zwei-Faktor per Authenticator-App). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und richten Passwort und 2FA selbst ein. Neu anlegen = Einladung per E-Mail. \u201EeinladungSenden\u201C anhaken und speichern = neue Einladung (setzt Passwort und Zwei-Faktor zur\u00FCck).';
+    description: 'Zug\u00E4nge zu management.demokrator.org (Code per E-Mail + Zwei-Faktor per Authenticator-App, kein Passwort). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und verbinden ihre Authenticator-App selbst. Neu anlegen = Einladung per E-Mail. \u201EeinladungSenden\u201C anhaken und speichern = neue Einladung (setzt den Zwei-Faktor zur\u00FCck).';
     displayName: 'Management-Benutzer';
     pluralName: 'management-users';
     singularName: 'management-user';
@@ -647,6 +647,9 @@ export interface ApiManagementManagementUser
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 8;
       }>;
+    codeBis: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    codeGesendet: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    codeHash: Schema.Attribute.String & Schema.Attribute.Private;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
@@ -677,7 +680,6 @@ export interface ApiManagementManagementUser
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 120;
       }>;
-    passwortHash: Schema.Attribute.String & Schema.Attribute.Private;
     publishedAt: Schema.Attribute.DateTime;
     rolle: Schema.Attribute.Enumeration<['superadmin', 'kommune', 'land']> &
       Schema.Attribute.Required &

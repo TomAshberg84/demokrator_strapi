@@ -4,23 +4,25 @@
  * management.demokrator.org – Anmeldung mit Passwort + Zwei-Faktor (Authenticator-App) und Auswertungen.
  *
  * POST /api/management/einrichten/start  { token }                    → { email, name, otpauth, geheimnis }
- * POST /api/management/einrichten        { token, passwort, code }    → { token, benutzer }   (Einladung abschließen)
- * POST /api/management/login             { email, passwort }          → { zwischen }           (Schritt 1)
- * POST /api/management/login/code        { zwischen, code }           → { token, benutzer }   (Schritt 2: 2FA)
+ * POST /api/management/einrichten        { token, code }              → { token, benutzer }   (App verbunden, Einladung abgeschlossen)
+ * POST /api/management/login             { email }                    → { ok }  schickt einen Code per E-Mail (verrät nicht, ob es die Adresse gibt)
+ * POST /api/management/login/code        { email, code, totp }        → { token, benutzer }   (Code aus der E-Mail + Code aus der App)
  * GET  /api/management/me                                             → { benutzer }
  * GET  /api/management/analytics?zeitraum=live|heute|7t|30t|1j        → Kennzahlen (nur superadmin)
  *
- * Sitzung: HMAC-signiertes Token, 12 Stunden. Nach 5 Fehlversuchen 15 Minuten gesperrt.
+ * Kein Passwort. Sitzung: HMAC-signiertes Token, 12 Stunden. E-Mail-Code 10 Minuten gültig. Nach 5 Fehlversuchen 15 Minuten gesperrt.
  * Bürgerkonten erscheinen hier nur als Zahlen – keine E-Mail-Adressen.
  */
 
 const crypto = require('node:crypto');
 const totp = require('../../../lib/totp');
 const { analytics } = require('../../../lib/auswertung');
+const mails = require('../../account/mails');
 
 const UID = 'api::management.management-user';
 const SITZUNG_S = 12 * 3600;
-const ZWISCHEN_S = 5 * 60;
+const CODE_MIN = 10;
+const mailCodeHash = (email, code) => crypto.createHmac('sha256', geheim()).update(`m-code:${email}:${code}`).digest('hex');
 
 const geheim = () => process.env.MANAGEMENT_SECRET || process.env.APP_KEYS || 'demokrator-dev';
 const sig = (art, daten) => crypto.createHmac('sha256', geheim()).update(`${art}:${daten}`).digest('base64url');
@@ -36,17 +38,6 @@ function pruefeToken(art, t) {
   if (!m || Number(m[2]) < Date.now() / 1000 || !gleich(m[3], sig(art, `${m[1]}.${m[2]}`))) return null;
   return Number(m[1]);
 }
-
-// ---------- Passwort (scrypt) ----------
-const passwortHash = (pw) => {
-  const salz = crypto.randomBytes(16);
-  return `scrypt$${salz.toString('base64url')}$${crypto.scryptSync(pw, salz, 64).toString('base64url')}`;
-};
-const passwortOk = (pw, gespeichert) => {
-  const [art, salz, h] = String(gespeichert || '').split('$');
-  if (art !== 'scrypt' || !salz || !h) return false;
-  return gleich(crypto.scryptSync(pw, Buffer.from(salz, 'base64url'), 64).toString('base64url'), h);
-};
 
 // ---------- Bremse je IP ----------
 const versuche = new Map();
@@ -113,40 +104,47 @@ module.exports = {
     const b = ctx.request.body || {};
     const u = await einladungVon(b.token);
     if (!u || !u.totpGeheim) return ctx.badRequest('Einladung ungültig oder abgelaufen');
-    const pw = String(b.passwort || '');
-    if (pw.length < 12 || pw.length > 200) return ctx.badRequest('Das Passwort braucht mindestens 12 Zeichen');
     if (!totp.pruefe(totp.entschluessle(u.totpGeheim), b.code)) return ctx.badRequest('Der Code aus der App stimmt nicht');
-    await strapi.db.query(UID).update({
-      where: { id: u.id },
-      data: { passwortHash: passwortHash(pw), status: 'aktiv', einladungHash: null, einladungBis: null },
-    });
+    await strapi.db.query(UID).update({ where: { id: u.id }, data: { status: 'aktiv', einladungHash: null, einladungBis: null } });
     ctx.body = await anmelden(u);
   },
 
   async login(ctx) {
     if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
-    const b = ctx.request.body || {};
-    const email = String(b.email || '').trim().toLowerCase();
+    const email = String((ctx.request.body || {}).email || '').trim().toLowerCase();
+    ctx.body = { ok: true }; // immer gleiche Antwort
     const u = email ? await strapi.db.query(UID).findOne({ where: { email } }) : null;
-    if (u && gesperrt(u)) return ctx.tooManyRequests('Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen');
-    if (!u || u.status !== 'aktiv' || !passwortOk(String(b.passwort || ''), u.passwortHash)) {
-      if (u) await fehlversuch(u);
-      return ctx.badRequest('E-Mail-Adresse oder Passwort falsch');
+    if (!u || u.status !== 'aktiv' || !u.totpGeheim || gesperrt(u)) return;
+    if (u.codeGesendet && Date.now() - new Date(u.codeGesendet).getTime() < 60000) return; // höchstens 1 Mail pro Minute
+    const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
+    await strapi.db.query(UID).update({
+      where: { id: u.id },
+      data: { codeHash: mailCodeHash(email, code), codeBis: new Date(Date.now() + CODE_MIN * 60000), codeGesendet: new Date() },
+    });
+    const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
+    if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) return strapi.log.info(`[management] Code für ${email}: ${code}`);
+    try {
+      await strapi.plugin('email').service('email').send({ to: email, ...mails.managementCodeMail({ code, minuten: CODE_MIN, site }) });
+    } catch (e) {
+      strapi.log.error(`[management] Code-Mail fehlgeschlagen: ${e.message}`);
     }
-    ctx.body = { zwischen: token('m-zwischen', u.id, ZWISCHEN_S) };
   },
 
   async loginCode(ctx) {
     if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
     const b = ctx.request.body || {};
-    const id = pruefeToken('m-zwischen', b.zwischen);
-    const u = id ? await strapi.db.query(UID).findOne({ where: { id } }) : null;
-    if (!u || u.status !== 'aktiv' || !u.totpGeheim) return ctx.badRequest('Anmeldung abgelaufen – bitte neu anmelden');
+    const email = String(b.email || '').trim().toLowerCase();
+    const u = email ? await strapi.db.query(UID).findOne({ where: { email } }) : null;
+    if (!u || u.status !== 'aktiv' || !u.totpGeheim || !u.codeHash) return ctx.badRequest('Code ungültig – bitte einen neuen anfordern');
     if (gesperrt(u)) return ctx.tooManyRequests('Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen');
-    if (!totp.pruefe(totp.entschluessle(u.totpGeheim), b.code)) {
+    if (!u.codeBis || new Date(u.codeBis) < new Date()) return ctx.badRequest('Code abgelaufen – bitte einen neuen anfordern');
+    const mailOk = gleich(mailCodeHash(email, String(b.code || '').replace(/\D/g, '')), u.codeHash);
+    const appOk = totp.pruefe(totp.entschluessle(u.totpGeheim), b.totp);
+    if (!mailOk || !appOk) {
       await fehlversuch(u);
-      return ctx.badRequest('Der Code aus der App stimmt nicht');
+      return ctx.badRequest(!mailOk ? 'Der Code aus der E-Mail stimmt nicht' : 'Der Code aus der Authenticator-App stimmt nicht');
     }
+    await strapi.db.query(UID).update({ where: { id: u.id }, data: { codeHash: null, codeBis: null } });
     ctx.body = await anmelden(u);
   },
 
@@ -166,5 +164,4 @@ module.exports = {
   },
 };
 
-module.exports.passwortHash = passwortHash;
 module.exports.sha = sha;

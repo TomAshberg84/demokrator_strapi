@@ -5,7 +5,7 @@
     "singularName": "management-user",
     "pluralName": "management-users",
     "displayName": "Management-Benutzer",
-    "description": "Zugänge zu management.demokrator.org (Passwort + Zwei-Faktor per Authenticator-App). Rollen: superadmin, kommune (mit Gemeindeschlüssel), land (mit Landesschlüssel). Getrennt von den Bürgerkonten. Neue Benutzer werden eingeladen und richten Passwort und 2FA selbst ein. Neu anlegen = Einladung per E-Mail. „einladungSenden“ anhaken und speichern = neue Einladung (setzt Passwort und Zwei-Faktor zurück)."
+    "description": "Zugänge zu management.demokrator.org (Code per E-Mail + Zwei-Faktor per Authenticator-App, kein Passwort). Rollen: superadmin, kommune (mit Gemeindeschlüssel), land (mit Landesschlüssel). Getrennt von den Bürgerkonten. Neue Benutzer werden eingeladen und verbinden ihre Authenticator-App selbst. Neu anlegen = Einladung per E-Mail. „einladungSenden“ anhaken und speichern = neue Einladung (setzt den Zwei-Faktor zurück)."
   },
   "options": {
     "draftAndPublish": false
@@ -61,10 +61,6 @@
       "type": "integer",
       "default": 0
     },
-    "passwortHash": {
-      "type": "string",
-      "private": true
-    },
     "totpGeheim": {
       "type": "text",
       "private": true
@@ -83,6 +79,18 @@
       "private": true
     },
     "gesperrtBis": {
+      "type": "datetime",
+      "private": true
+    },
+    "codeHash": {
+      "type": "string",
+      "private": true
+    },
+    "codeBis": {
+      "type": "datetime",
+      "private": true
+    },
+    "codeGesendet": {
       "type": "datetime",
       "private": true
     }
