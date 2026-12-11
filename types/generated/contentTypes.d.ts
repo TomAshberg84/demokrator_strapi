@@ -979,6 +979,7 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     endsAt: Schema.Attribute.DateTime;
+    fourtytwo: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     isMaster: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
     localizations: Schema.Attribute.Relation<
@@ -1005,6 +1006,7 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
       Schema.Attribute.DefaultTo<false>;
     slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
     startsAt: Schema.Attribute.DateTime;
+    testbefragung: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     topic: Schema.Attribute.String;
     updatedAt: Schema.Attribute.DateTime;

@@ -2,6 +2,7 @@
 
 const bootstrap = require('./bootstrap');
 const rebuild = require('./lib/rebuild');
+const fourtytwo = require('./lib/fourtytwo');
 
 module.exports = {
   register({ strapi }) {
@@ -29,7 +30,14 @@ module.exports = {
 
     // Website neu bauen, wenn veröffentlichte Inhalte sich ändern
     strapi.documents.use(rebuild(strapi));
+
+    // Befragungen mit fourtytwo (Sprachdienst in Kamata) abgleichen
+    strapi.documents.use(fourtytwo.middleware(strapi));
   },
 
-  bootstrap,
+  async bootstrap(ctx) {
+    await bootstrap(ctx);
+    // Beim Start einmal abgleichen (im Hintergrund, blockiert den Start nicht)
+    setTimeout(() => fourtytwo.abgleichen(ctx.strapi), 5000);
+  },
 };

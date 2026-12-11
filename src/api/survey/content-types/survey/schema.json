@@ -66,6 +66,14 @@
       "relation": "manyToOne",
       "target": "api::municipality.municipality",
       "inversedBy": "surveys"
+    },
+    "fourtytwo": {
+      "type": "boolean",
+      "default": true
+    },
+    "testbefragung": {
+      "type": "boolean",
+      "default": false
     }
   }
 }
