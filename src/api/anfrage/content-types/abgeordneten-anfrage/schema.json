@@ -1,0 +1,24 @@
+{
+  "kind": "collectionType",
+  "collectionName": "abgeordneten_anfragen",
+  "info": {
+    "singularName": "abgeordneten-anfrage",
+    "pluralName": "abgeordneten-anfragen",
+    "displayName": "Abgeordnete (Anfragen)",
+    "description": "Anfragen von Abgeordneten (oder ihren Büros) über die Detailseite unter Daten → Politik. Verwaltet in Strapi unter „Abgeordnete“: prüfen und verifizieren. Verifizierte Abgeordnete sehen den Hinweis auf der Website nicht mehr."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "abgeordneter": { "type": "string", "required": true, "maxLength": 120 },
+    "abgeordneterName": { "type": "string", "required": true, "maxLength": 160 },
+    "fraktion": { "type": "string", "maxLength": 80 },
+    "absender": { "type": "string", "required": true, "maxLength": 160 },
+    "funktion": { "type": "enumeration", "enum": ["selbst", "buero"], "default": "selbst", "required": true },
+    "email": { "type": "email", "required": true },
+    "telefon": { "type": "string", "maxLength": 40 },
+    "nachricht": { "type": "text", "maxLength": 1500 },
+    "status": { "type": "enumeration", "enum": ["angefragt", "verifiziert"], "default": "angefragt", "required": true },
+    "verifiziertAm": { "type": "datetime" }
+  }
+}

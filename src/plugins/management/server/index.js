@@ -98,6 +98,44 @@ const controller = {
   },
 };
 
+// Botschafter und Abgeordnete: Anfragen von der Website, hier annehmen/verifizieren
+const ARTEN = {
+  botschafter: { uid: 'api::anfrage.botschafter', ziel: 'botschafter', am: 'bestaetigtAm' },
+  abgeordnete: { uid: 'api::anfrage.abgeordneten-anfrage', ziel: 'verifiziert', am: 'verifiziertAm' },
+};
+const art = (ctx) => ARTEN[ctx.params.art];
+const anfragen = {
+  async liste(ctx) {
+    if (!nurSuperAdmin(ctx)) return ctx.forbidden('Nur für Super-Admins');
+    const a = art(ctx);
+    if (!a) return ctx.notFound();
+    ctx.body = { eintraege: await strapi.db.query(a.uid).findMany({ orderBy: { createdAt: 'desc' } }) };
+  },
+  async annehmen(ctx) {
+    if (!nurSuperAdmin(ctx)) return ctx.forbidden('Nur für Super-Admins');
+    const a = art(ctx);
+    if (!a) return ctx.notFound();
+    const e = await strapi.db.query(a.uid).update({ where: { id: Number(ctx.params.id) }, data: { status: a.ziel, [a.am]: new Date() } });
+    if (!e) return ctx.notFound();
+    ctx.body = { eintrag: e };
+  },
+  async zurueck(ctx) {
+    if (!nurSuperAdmin(ctx)) return ctx.forbidden('Nur für Super-Admins');
+    const a = art(ctx);
+    if (!a) return ctx.notFound();
+    const e = await strapi.db.query(a.uid).update({ where: { id: Number(ctx.params.id) }, data: { status: 'angefragt', [a.am]: null } });
+    if (!e) return ctx.notFound();
+    ctx.body = { eintrag: e };
+  },
+  async loeschen(ctx) {
+    if (!nurSuperAdmin(ctx)) return ctx.forbidden('Nur für Super-Admins');
+    const a = art(ctx);
+    if (!a) return ctx.notFound();
+    await strapi.db.query(a.uid).delete({ where: { id: Number(ctx.params.id) } });
+    ctx.body = { ok: true };
+  },
+};
+
 const pol = { policies: ['admin::isAuthenticatedAdmin'] };
 
 module.exports = {
@@ -108,7 +146,7 @@ module.exports = {
       { section: 'plugins', displayName: 'Benutzer verwalten', uid: 'verwalten', pluginName: 'management' },
     ]);
   },
-  controllers: { benutzer: controller },
+  controllers: { benutzer: controller, anfragen },
   routes: {
     admin: {
       type: 'admin',
@@ -118,6 +156,10 @@ module.exports = {
         { method: 'PUT', path: '/benutzer/:id', handler: 'benutzer.aendern', config: pol },
         { method: 'POST', path: '/benutzer/:id/zuruecksetzen', handler: 'benutzer.zuruecksetzen', config: pol },
         { method: 'DELETE', path: '/benutzer/:id', handler: 'benutzer.loeschen', config: pol },
+        { method: 'GET', path: '/anfragen/:art', handler: 'anfragen.liste', config: pol },
+        { method: 'POST', path: '/anfragen/:art/:id/annehmen', handler: 'anfragen.annehmen', config: pol },
+        { method: 'POST', path: '/anfragen/:art/:id/zurueck', handler: 'anfragen.zurueck', config: pol },
+        { method: 'DELETE', path: '/anfragen/:art/:id', handler: 'anfragen.loeschen', config: pol },
       ],
     },
   },

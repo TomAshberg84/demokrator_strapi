@@ -511,6 +511,138 @@ export interface ApiAccountAccount extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiAnfrageAbgeordnetenAnfrage
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'abgeordneten_anfragen';
+  info: {
+    description: 'Anfragen von Abgeordneten (oder ihren B\u00FCros) \u00FCber die Detailseite unter Daten \u2192 Politik. Verwaltet in Strapi unter \u201EAbgeordnete\u201C: pr\u00FCfen und verifizieren. Verifizierte Abgeordnete sehen den Hinweis auf der Website nicht mehr.';
+    displayName: 'Abgeordnete (Anfragen)';
+    pluralName: 'abgeordneten-anfragen';
+    singularName: 'abgeordneten-anfrage';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    abgeordneter: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    abgeordneterName: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 160;
+      }>;
+    absender: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 160;
+      }>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    fraktion: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    funktion: Schema.Attribute.Enumeration<['selbst', 'buero']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'selbst'>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::anfrage.abgeordneten-anfrage'
+    > &
+      Schema.Attribute.Private;
+    nachricht: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 1500;
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    status: Schema.Attribute.Enumeration<['angefragt', 'verifiziert']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'angefragt'>;
+    telefon: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 40;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    verifiziertAm: Schema.Attribute.DateTime;
+  };
+}
+
+export interface ApiAnfrageBotschafter extends Struct.CollectionTypeSchema {
+  collectionName: 'botschafter';
+  info: {
+    description: 'Bewerbungen \u00FCber demokrator.org/botschafter. Verwaltet in Strapi unter \u201EBotschafter\u201C: Anfragen annehmen oder ablehnen.';
+    displayName: 'Botschafter';
+    pluralName: 'botschafters';
+    singularName: 'botschafter';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  pluginOptions: {
+    'content-manager': {
+      visible: false;
+    };
+    'content-type-builder': {
+      visible: false;
+    };
+  };
+  attributes: {
+    bestaetigtAm: Schema.Attribute.DateTime;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    email: Schema.Attribute.Email & Schema.Attribute.Required;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::anfrage.botschafter'
+    > &
+      Schema.Attribute.Private;
+    name: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    social: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    status: Schema.Attribute.Enumeration<['angefragt', 'botschafter']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'angefragt'>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    vorname: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 80;
+      }>;
+    warum: Schema.Attribute.Text &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 1500;
+      }>;
+  };
+}
+
 export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
   collectionName: 'articles';
   info: {
@@ -553,6 +685,26 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
     >;
     publishedAt: Schema.Attribute.DateTime;
     slug: Schema.Attribute.UID<'title'> & Schema.Attribute.Required;
+    state: Schema.Attribute.Enumeration<
+      [
+        'Baden-W\u00FCrttemberg',
+        'Bayern',
+        'Berlin',
+        'Brandenburg',
+        'Bremen',
+        'Hamburg',
+        'Hessen',
+        'Mecklenburg-Vorpommern',
+        'Niedersachsen',
+        'Nordrhein-Westfalen',
+        'Rheinland-Pfalz',
+        'Saarland',
+        'Sachsen',
+        'Sachsen-Anhalt',
+        'Schleswig-Holstein',
+        'Th\u00FCringen',
+      ]
+    >;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     updatedAt: Schema.Attribute.DateTime;
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1410,6 +1562,8 @@ declare module '@strapi/strapi' {
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
       'api::account.account': ApiAccountAccount;
+      'api::anfrage.abgeordneten-anfrage': ApiAnfrageAbgeordnetenAnfrage;
+      'api::anfrage.botschafter': ApiAnfrageBotschafter;
       'api::article.article': ApiArticleArticle;
       'api::besuch.besuch': ApiBesuchBesuch;
       'api::management.management-user': ApiManagementManagementUser;

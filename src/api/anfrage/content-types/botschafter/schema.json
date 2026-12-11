@@ -1,0 +1,21 @@
+{
+  "kind": "collectionType",
+  "collectionName": "botschafter",
+  "info": {
+    "singularName": "botschafter",
+    "pluralName": "botschafters",
+    "displayName": "Botschafter",
+    "description": "Bewerbungen über demokrator.org/botschafter. Verwaltet in Strapi unter „Botschafter“: Anfragen annehmen oder ablehnen."
+  },
+  "options": { "draftAndPublish": false },
+  "pluginOptions": { "content-manager": { "visible": false }, "content-type-builder": { "visible": false } },
+  "attributes": {
+    "vorname": { "type": "string", "required": true, "maxLength": 80 },
+    "name": { "type": "string", "required": true, "maxLength": 80 },
+    "email": { "type": "email", "required": true },
+    "social": { "type": "string", "maxLength": 300 },
+    "warum": { "type": "text", "required": true, "maxLength": 1500 },
+    "status": { "type": "enumeration", "enum": ["angefragt", "botschafter"], "default": "angefragt", "required": true },
+    "bestaetigtAm": { "type": "datetime" }
+  }
+}
