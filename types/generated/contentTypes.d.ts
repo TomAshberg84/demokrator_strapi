@@ -782,6 +782,39 @@ export interface ApiBesuchBesuch extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiLegalLegal extends Struct.SingleTypeSchema {
+  collectionName: 'legal';
+  info: {
+    description: 'Rechtstexte der Website: Einwilligungen unter der Aufnahme, Datenschutzerkl\u00E4rung, Impressum. \u00C4nderungen gehen nach dem Ver\u00F6ffentlichen mit dem n\u00E4chsten Website-Build live.';
+    displayName: 'Rechtliches';
+    pluralName: 'legals';
+    singularName: 'legal';
+  };
+  options: {
+    draftAndPublish: true;
+  };
+  attributes: {
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    datenschutz: Schema.Attribute.Component<'legal.abschnitt', true>;
+    datenschutzFreigegeben: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    datenschutzStand: Schema.Attribute.String & Schema.Attribute.Required;
+    einwilligungBefragung: Schema.Attribute.Text & Schema.Attribute.Required;
+    einwilligungTestbefragung: Schema.Attribute.Text &
+      Schema.Attribute.Required;
+    impressum: Schema.Attribute.Blocks;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::legal.legal'> &
+      Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiManagementManagementUser
   extends Struct.CollectionTypeSchema {
   collectionName: 'management_users';
@@ -1580,6 +1613,7 @@ declare module '@strapi/strapi' {
       'api::anfrage.botschafter': ApiAnfrageBotschafter;
       'api::article.article': ApiArticleArticle;
       'api::besuch.besuch': ApiBesuchBesuch;
+      'api::legal.legal': ApiLegalLegal;
       'api::management.management-user': ApiManagementManagementUser;
       'api::member.member': ApiMemberMember;
       'api::municipality.municipality': ApiMunicipalityMunicipality;

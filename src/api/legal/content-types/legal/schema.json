@@ -1,0 +1,40 @@
+{
+  "kind": "singleType",
+  "collectionName": "legal",
+  "info": {
+    "singularName": "legal",
+    "pluralName": "legals",
+    "displayName": "Rechtliches",
+    "description": "Rechtstexte der Website: Einwilligungen unter der Aufnahme, Datenschutzerklärung, Impressum. Änderungen gehen nach dem Veröffentlichen mit dem nächsten Website-Build live."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "einwilligungBefragung": {
+      "type": "text",
+      "required": true
+    },
+    "einwilligungTestbefragung": {
+      "type": "text",
+      "required": true
+    },
+    "datenschutzStand": {
+      "type": "string",
+      "required": true
+    },
+    "datenschutzFreigegeben": {
+      "type": "boolean",
+      "default": false
+    },
+    "datenschutz": {
+      "type": "component",
+      "repeatable": true,
+      "component": "legal.abschnitt"
+    },
+    "impressum": {
+      "type": "blocks"
+    }
+  }
+}

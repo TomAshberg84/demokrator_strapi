@@ -1,0 +1,22 @@
+{
+  "collectionName": "components_legal_abschnitte",
+  "info": {
+    "displayName": "Abschnitt",
+    "description": "Ein Abschnitt der Datenschutzerklärung. Der Anker ist die Sprungmarke (#anker) – bestehende nicht ändern, Links zeigen darauf."
+  },
+  "options": {},
+  "attributes": {
+    "anker": {
+      "type": "string",
+      "required": true,
+      "regex": "^[a-z0-9-]+$"
+    },
+    "titel": {
+      "type": "string",
+      "required": true
+    },
+    "inhalt": {
+      "type": "blocks"
+    }
+  }
+}

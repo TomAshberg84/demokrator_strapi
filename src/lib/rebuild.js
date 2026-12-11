@@ -13,6 +13,7 @@ const WATCHED = new Set([
   'api::article.article',
   'api::municipality.municipality',
   'api::member.member',
+  'api::legal.legal',
 ]);
 // Abgeordnete haben kein Entwurfsmodell: dort zählen create/update direkt.
 const ACTIONS = new Set(['publish', 'unpublish', 'delete', 'discardDraft']);

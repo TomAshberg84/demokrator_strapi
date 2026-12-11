@@ -3,7 +3,10 @@
 const { voices, surveys, articles } = require('../data/seed.json');
 const { importMembers } = require('./lib/members-import');
 
-const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member'];
+const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member', 'legal'];
+
+/** Single Types haben nur „find“ */
+const NUR_FIND = new Set(['legal']);
 
 async function setPublicReadPermissions() {
   const role = await strapi
@@ -12,7 +15,7 @@ async function setPublicReadPermissions() {
   if (!role) return;
 
   for (const api of PUBLIC_READ) {
-    for (const action of ['find', 'findOne']) {
+    for (const action of NUR_FIND.has(api) ? ['find'] : ['find', 'findOne']) {
       const name = `api::${api}.${api}.${action}`;
       const exists = await strapi
         .query('plugin::users-permissions.permission')
@@ -45,6 +48,18 @@ async function seedOnce(uid, entries, keyOf) {
   }
   await store.set({ key: flag, value: new Date().toISOString() });
   return created;
+}
+
+/**
+ * Rechtliches (Einwilligungen, Datenschutz, Impressum) beim ersten Start aus data/legal.json anlegen.
+ * Danach gilt nur noch, was in Strapi steht – die Datei wird nie wieder eingespielt.
+ */
+async function rechtlichesAnlegen() {
+  const uid = 'api::legal.legal';
+  if (await strapi.documents(uid).findFirst({ status: 'draft' })) return;
+  const daten = require('../data/legal.json');
+  await strapi.documents(uid).create({ data: daten, status: 'published' });
+  strapi.log.info(`Rechtliches angelegt (${daten.datenschutz.length} Abschnitte Datenschutz)`);
 }
 
 /**
@@ -97,6 +112,7 @@ module.exports = async () => {
   await backendPfadKorrigieren();
   await teilnahmenNachtragen();
   await superAdmin();
+  await rechtlichesAnlegen().catch((e) => strapi.log.error(`Rechtliches nicht angelegt: ${e.message}`));
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),

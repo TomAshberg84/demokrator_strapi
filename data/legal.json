@@ -1,0 +1,679 @@
+{
+ "einwilligungBefragung": "Ich nehme freiwillig teil und willige ein, dass meine Antwort – auch wenn sie politische Meinungen enthält – ausgewertet wird und aus meiner Stimme eine Stimm-ID berechnet wird, mit der sich Mehrfachteilnahmen und Manipulation erkennen lassen. Sie wird nicht mit meiner E-Mail-Adresse oder Postleitzahl verknüpft.",
+ "einwilligungTestbefragung": "Testbefragung: Ich nehme freiwillig teil und willige ein, dass meine Tonaufnahme gespeichert und meine Stimme ausgewertet wird (Sprachmerkmale und Stimm-ID), um die Auswertung genauer zu machen und Manipulation zu erkennen – auch wenn meine Antwort politische Meinungen enthält.",
+ "datenschutzStand": "Dezember 2026",
+ "datenschutzFreigegeben": false,
+ "datenschutz": [
+  {
+   "anker": "selbstverstaendnis",
+   "titel": "Selbstverständnis",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Der Demokrator macht gesellschaftliche Meinungen, Perspektiven und Anliegen sichtbar, verständlich und statistisch auswertbar. Ein gesellschaftliches Meinungsbild darf nicht dazu führen, dass Meinungsprofile einzelner Personen entstehen. Wir folgen dem Minimal-Data-Prinzip und verarbeiten personenbezogene Daten nur, soweit es für den jeweiligen Zweck nötig ist."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "verantwortlicher",
+   "titel": "Verantwortlicher",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Die vollständigen Angaben zum Verantwortlichen und eine Kontaktadresse für Datenschutzanfragen werden hier ergänzt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "daten",
+   "titel": "Welche Daten wir verarbeiten",
+   "inhalt": [
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Beim Besuch der Website"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Technisch notwendige Zugriffsdaten (IP-Adresse, Zeitpunkt, aufgerufene Seite, Browserkennung) beim Hosting-Anbieter. Wir setzen keine Cookies und keine Tracking- oder Werbedienste Dritter ein. Schriften laden wir von unserem eigenen Server."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Besucherstatistik ohne Cookies"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Um zu sehen, wie die Website genutzt wird, zählen wir Seitenaufrufe mit eigener Technik: aufgerufene Seite, von welcher Website Sie kamen, Gerätetyp (Smartphone, Tablet, Computer), wie lange die Seite offen war und ob eine Befragung abgeschickt wurde. Aus Ihrer IP-Adresse ermitteln wir nur den groben Ort (Land, Region, Stadt); die IP-Adresse selbst speichern wir nicht. Damit ein Besucher an einem Tag nicht mehrfach zählt, bilden wir aus IP-Adresse und Browserkennung mit einem täglich neuen, danach verworfenen Schlüssel ein Kennzeichen, das nur an diesem Tag gilt – über Tage hinweg lässt sich niemand wiedererkennen. Es wird nichts in Ihrem Browser gespeichert. Ist „Do Not Track“ oder „Global Privacy Control“ eingestellt, zählen wir Sie nicht."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Bei der Befragung"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Ihre gesprochene Antwort wird während der Aufnahme zur Spracherkennung übertragen und in Text umgewandelt. Wenn Sie am Ende absenden, geht die Aufnahme zusätzlich an unseren eigenen Auswertungs-Server: Er wandelt sie dort noch einmal in Text um und misst Sprachmerkmale wie Sprechtempo, Pausen, Tonhöhe und Klangqualität – unter anderem, um Computerstimmen und automatisierte Antworten zu erkennen. Außerdem berechnet er eine Stimm-ID (siehe unten). Danach wird die Aufnahme verworfen; wir speichern keine Tonaufnahmen (Ausnahme: Testbefragungen, siehe unten). Brechen Sie vorher ab, wird nichts übertragen. Verarbeitet werden der erkannte Text, eine daraus erstellte Kurzfassung, Ihre Auswahl am Ende, die gemessenen Sprachmerkmale, die Stimm-ID, eine zufällige Kennung des Besuchs und – zur Prüfung, ob ein echter Mensch teilnimmt – Ihre IP-Adresse (beim Auswertungs-Server nur als täglich wechselnde, nicht rückrechenbare Kennung). Bitte nennen Sie in Ihrer Antwort keine Namen, Kontaktdaten oder andere Angaben, die Sie oder andere erkennbar machen."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Freiwillig nach der Befragung"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Ihre E-Mail-Adresse, auf Wunsch Ihre Postleitzahl, ob Sie auch über neue Befragungen informiert werden möchten, aus welcher Befragung Sie kommen sowie die Zeitpunkte von Eintragung und Bestätigung."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Botschafter-Bewerbung und Anfragen von Abgeordneten"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Wenn Sie sich als Botschafter bewerben: Vor- und Nachname, E-Mail-Adresse, auf Wunsch ein Social-Media-Profil und Ihr Text, warum Sie mitmachen möchten. Wenn Sie als Abgeordnete Person oder für deren Büro anfragen: Ihr Name, Ihre Funktion, E-Mail-Adresse, auf Wunsch Telefonnummer und Nachricht sowie die betreffende Abgeordnetenseite. Wir nutzen diese Angaben nur, um Ihre Anfrage zu prüfen und Ihnen zu antworten (Art. 6 Abs. 1 lit. b DSGVO). Abgelehnte Anfragen löschen wir; auf Wunsch löschen wir jederzeit alles."
+      }
+     ]
+    },
+    {
+     "type": "heading",
+     "level": 4,
+     "children": [
+      {
+       "type": "text",
+       "text": "Mit einem Konto"
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Zusätzlich die Zeitpunkte Ihrer Anmeldungen und an welchen Befragungen Sie teilgenommen haben – nur welche, damit Sie deren Ergebnisse sehen. Was Sie geantwortet haben und wann, steht nicht im Konto; Antworten liegen getrennt davon. Zum Angemeldet-Bleiben legt die Website einen Schlüssel im Speicher Ihres Browsers ab („demokrator.konto“, kein Cookie); beim Abmelden wird er entfernt. Anmeldecodes speichern wir nur verschlüsselt (als Hash) und für 15 Minuten."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Die Teilnahme und alle zusätzlichen Angaben sind freiwillig."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "zweck",
+   "titel": "Wozu",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Befragungsdaten dienen der Durchführung und Auswertung von Befragungen: semantische Zusammenhänge erkennen, gemeinsame Anliegen zusammenführen und gesellschaftliche Meinungsbilder in zusammengefasster Form erstellen. Postleitzahlen können unabhängig von einzelnen Antworten zeigen, wie sich die Teilnehmenden regional verteilen. Repräsentativität streben wir an, soweit die statistischen Voraussetzungen erfüllt sind. Eine Bewertung einzelner Personen und ihrer Meinungen findet nicht statt."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Ihre E-Mail-Adresse nutzen wir, um sie zu bestätigen (Bestätigungslink), um Ihnen die Ergebnisse der Befragung zu schicken, für die Anmeldung im Konto und – nur wenn Sie das angekreuzt haben – um Sie über neue Befragungen zu informieren. Für nichts anderes."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "rechtsgrundlagen",
+   "titel": "Freiwilligkeit und Rechtsgrundlagen",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Befragungsdaten verarbeiten wir auf Grundlage Ihrer freiwilligen Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Soweit Ihre Antwort politische Meinungen, religiöse oder weltanschauliche Überzeugungen enthält, auf Grundlage Ihrer ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die Sie vor der Aufnahme erteilen."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "E-Mail-Adresse und Postleitzahl verarbeiten wir auf Grundlage Ihrer Einwilligung (Art. 6 Abs. 1 lit. a DSGVO), die Sie mit dem Bestätigungslink bestätigen (Double-Opt-in). Technisch notwendige Zugriffsdaten und Schutzmaßnahmen gegen Missbrauch stützen wir auf unser berechtigtes Interesse an einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO), die Besucherstatistik auf unser berechtigtes Interesse, die Website zu verbessern (Art. 6 Abs. 1 lit. f DSGVO); dafür wird nichts auf Ihrem Gerät gespeichert oder ausgelesen."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Einwilligungen können Sie jederzeit mit Wirkung für die Zukunft widerrufen; die Rechtmäßigkeit der Verarbeitung bis dahin bleibt unberührt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "trennung",
+   "titel": "Trennung von Identität und Meinung",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Antworten und E-Mail-Adressen liegen in getrennten Systemen: Die Antwort geht an den Befragungs-Server, E-Mail-Adresse und Postleitzahl an eine eigene Datenbank – ohne gemeinsame Kennung. Wir stellen keine Verbindung zwischen Ihren Kontaktdaten und einer konkreten Meinungsäußerung her und erstellen keine personenbezogenen politischen, gesellschaftlichen oder weltanschaulichen Profile."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "methodik",
+   "titel": "Wie wir auswerten",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Semantische Analyse.",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "text": " Aussagen werden in mathematische Vektoren überführt. Über die Kosinus-Ähnlichkeit (Cosine Similarity) ermitteln wir inhaltliche und kontextuelle Zusammenhänge."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Intention Tracking Network.",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "text": " Ein eigens entwickeltes neuronales Netz erkennt inhaltlich vergleichbare Anliegen und führt sie zu übergeordneten Meinungspositionen zusammen."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Neural Validation.",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "text": " Ein zweites neuronales Netz prüft die Plausibilität der Zuordnungen. Erst danach fließen sie in die Auswertung ein."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Vector Plotting.",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "text": " Ein eigenes Verfahren führt die Meinungspositionen und ihre Beziehungen in einem Vektorraum zusammen. Die Darstellung ist darauf ausgelegt, dass sich einzelne Aussagen nicht rekonstruieren und Teilnehmende nicht identifizieren lassen."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "integritaet",
+   "titel": "Echte Menschen, keine Manipulation",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Wir setzen technische Verfahren ein, um echte menschliche Teilnahme zu erkennen und automatisierte Teilnahmen, Bots, Spam, Mehrfachteilnahmen und koordinierte Manipulation abzuwehren. Das schützt die Aussagekraft der Meinungsbilder."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Dafür verarbeiten wir auch Ihre IP-Adresse. Ein Beispiel: Kommen von derselben IP-Adresse in kurzer Zeit sehr viele Anfragen – etwa 100 Teilnahmen –, ist das auffällig und wird gesondert geprüft oder begrenzt. Ebenso begrenzen wir, wie oft an eine E-Mail-Adresse Mails verschickt werden."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Alle diese Maßnahmen dienen allein der Frage, ob ein echter Mensch teilnimmt. Wir stellen dabei nicht fest, wer Sie sind, und nutzen IP-Adressen nicht, um Personen zu identifizieren oder Meinungsprofile zu bilden. Rechtsgrundlage ist unser berechtigtes Interesse an unverfälschten Meinungsbildern und einem sicheren Betrieb (Art. 6 Abs. 1 lit. f DSGVO)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "anonymisierung",
+   "titel": "Anonymisierung und Ergebnisse",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Ergebnisse veröffentlichen wir nur zusammengefasst und anonymisiert, sodass Rückschlüsse auf einzelne Personen oder ursprüngliche Aussagen ausgeschlossen sein sollen. Sind Daten vollständig und dauerhaft anonymisiert, ist eine Zuordnung zu Ihnen – und damit auch eine Berichtigung oder Löschung – nicht mehr möglich; sie fallen dann nicht mehr unter die DSGVO."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "ki",
+   "titel": "Künstliche Intelligenz und automatisierte Entscheidungen",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Die neuronalen Netze dienen der inhaltlichen und statistischen Auswertung, nicht der Bewertung persönlicher Eigenschaften. Automatisierte Entscheidungen mit rechtlicher oder ähnlich erheblicher Wirkung im Sinne von Art. 22 DSGVO finden nicht statt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "empfaenger",
+   "titel": "Dienstleister, Empfänger und Drittländer",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Wir nutzen Daten nur für die genannten Zwecke – nie für politisches Targeting oder die Beeinflussung Einzelner – und verkaufen sie nicht. Für den Betrieb setzen wir diese Dienstleister ein, mit denen Verträge zur Auftragsverarbeitung (Art. 28 DSGVO) bestehen bzw. geschlossen werden:"
+      }
+     ]
+    },
+    {
+     "type": "list",
+     "format": "unordered",
+     "children": [
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Microsoft Azure",
+         "bold": true
+        },
+        {
+         "type": "text",
+         "text": " (Microsoft Ireland Operations Ltd.): Hosting der Website, des Befragungs-Servers und des Auswertungs-Servers, Spracherkennung (Azure AI Speech), Datenbank der Befragungsergebnisse (Rechenzentrum in Deutschland)."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Strapi Cloud",
+         "bold": true
+        },
+        {
+         "type": "text",
+         "text": " (Strapi Solutions SAS, Frankreich): Datenbank für Inhalte, E-Mail-Adressen und Postleitzahlen."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "STRATO",
+         "bold": true
+        },
+        {
+         "type": "text",
+         "text": " (Berlin): Versand unserer E-Mails."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Alle Daten liegen auf Servern in der Europäischen Union",
+       "bold": true
+      },
+      {
+       "type": "text",
+       "text": " – Website, Befragungs-Server, Spracherkennung, Datenbank und E-Mail-Versand. Soweit ein Dienstleister im Einzelfall aus einem Drittland darauf zugreifen kann (etwa für technischen Support), stützt sich das bei Microsoft auf den Angemessenheitsbeschluss zum EU-US Data Privacy Framework."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Einzige Ausnahme: Auf den Seiten zu den Abgeordneten lädt Ihr Browser Fotos direkt von Wikimedia Commons; dabei erhält die Wikimedia Foundation (USA) Ihre IP-Adresse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "speicherdauer",
+   "titel": "Wie lange wir speichern",
+   "inhalt": [
+    {
+     "type": "list",
+     "format": "unordered",
+     "children": [
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Tonaufnahmen: gar nicht – sie werden direkt nach der Auswertung verworfen. Ausnahme Testbefragungen: bis zum Ende der Testphase, längstens bis Sie die Löschung verlangen."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Stimm-IDs: bis zum Abschluss der Auswertung der jeweiligen Befragung, längstens zwei Jahre, auf Verlangen sofort."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Nicht bestätigte E-Mail-Adressen: werden nach 30 Tagen automatisch gelöscht."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Bestätigte E-Mail-Adressen und Postleitzahlen: bis Sie sich abmelden, Ihr Konto löschen oder Ihre Einwilligung widerrufen."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Besucherstatistik: 400 Tage, danach automatisch gelöscht. Der Tagesschlüssel: bis zum Ende des Tages."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "Anmeldecodes: 15 Minuten. Der Anmeldeschlüssel im Browser: bis zum Abmelden, höchstens 90 Tage."
+        }
+       ]
+      },
+      {
+       "type": "list-item",
+       "children": [
+        {
+         "type": "text",
+         "text": "IP-Adressen zur Missbrauchsprüfung: nur so lange, wie die Prüfung es erfordert. Beim Eintragen von E-Mail-Adressen zählen wir Anfragen je IP-Adresse 10 Minuten lang, nur im Arbeitsspeicher."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Im Übrigen speichern wir personenbezogene Daten nur so lange, wie es für den Zweck nötig ist oder gesetzliche Pflichten bestehen; danach werden sie gelöscht oder vollständig anonymisiert. Vollständig anonymisierte Ergebnisse können dauerhaft bestehen bleiben."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "sicherheit",
+   "titel": "Datensicherheit",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Wir richten uns nach Privacy by Design und Privacy by Default (Art. 25 DSGVO) und treffen angemessene technische und organisatorische Maßnahmen (Art. 32 DSGVO) gegen unbefugten Zugriff, Verlust und Manipulation. Alle Verbindungen sind verschlüsselt (HTTPS); Codes und Anmeldeschlüssel werden nur gehasht bzw. signiert gespeichert."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "verantwortung",
+   "titel": "Verantwortung",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Der Demokrator wird von einem kleinen Team betrieben. Unabhängig von dessen Größe liegt die datenschutzrechtliche Verantwortung beim Betreiber. Ob ein Datenschutzbeauftragter zu benennen ist, prüfen wir nach Art, Umfang und Zweck der Verarbeitung. Anfragen richten Sie bitte an den unter „Verantwortlicher“ genannten Kontakt."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "rechte",
+   "titel": "Ihre Rechte",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung (Art. 18), Datenübertragbarkeit (Art. 20), Widerspruch (Art. 21, soweit anwendbar), Widerruf einer Einwilligung (Art. 7 Abs. 3) und Beschwerde bei einer Datenschutz-Aufsichtsbehörde (Art. 77)."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Vieles können Sie selbst: Jede E-Mail enthält einen Link, mit dem Sie keine E-Mails mehr bekommen. Um Ihre Angaben zu ändern oder Ihr Konto mit allen Angaben zu löschen, genügt eine formlose Nachricht an die oben genannte Kontaktadresse. Bei vollständig anonymisierten Daten ist eine Zuordnung nicht mehr möglich."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "einwilligung",
+   "titel": "Einwilligung zur Teilnahme",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Vor der Aufnahme bestätigen Sie mit einem nicht vorausgewählten Kästchen diese Einwilligung:"
+      }
+     ]
+    },
+    {
+     "type": "quote",
+     "children": [
+      {
+       "type": "text",
+       "text": "Ich nehme freiwillig an dieser Befragung teil und willige ausdrücklich ein, dass meine Angaben, einschließlich gegebenenfalls darin enthaltener politischer Meinungen, religiöser oder weltanschaulicher Überzeugungen, zum beschriebenen Befragungszweck mittels semantischer Analyse und künstlicher neuronaler Netzwerke verarbeitet und zusammengefasst ausgewertet werden, und dass aus meiner Stimme eine Stimm-ID berechnet und gespeichert wird, mit der sich Mehrfachteilnahmen und Manipulation der Befragung erkennen lassen. Meine Meinungsäußerungen werden nicht mit meiner E-Mail-Adresse, meiner Postleitzahl oder meinem Konto verknüpft. Ich habe die Datenschutzerklärung zur Kenntnis genommen. Meine Einwilligung kann ich jederzeit mit Wirkung für die Zukunft widerrufen, solange meine Angaben noch personenbezogen zugeordnet werden können."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "stimm-id",
+   "titel": "Stimm-ID und Testbefragungen",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Aus jeder abgeschickten Antwort berechnet unser Auswertungs-Server eine Stimm-ID: eine Zahlenfolge, die die Eigenschaften der Stimme beschreibt und mit der sich Aufnahmen derselben Stimme wiedererkennen lassen. Aus ihr lässt sich die Aufnahme nicht zurückgewinnen. Wir nutzen sie, um Mehrfachteilnahmen, Computerstimmen und gezielte Manipulation von Befragungen zu erkennen und herauszufiltern und um die Genauigkeit der Auswertung zu prüfen. Die Stimm-ID ist ein biometrisches Merkmal; wir verarbeiten sie nur mit Ihrer ausdrücklichen Einwilligung (Art. 9 Abs. 2 lit. a DSGVO), die Teil der Einwilligung vor der Aufnahme ist. Sie wird nicht mit Ihrer E-Mail-Adresse, Postleitzahl oder Ihrem Konto verknüpft, nicht weitergegeben und auf Verlangen jederzeit gelöscht."
+      }
+     ]
+    },
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "In Testbefragungen (im Befragungsfenster als solche gekennzeichnet, nur über einen direkten Link erreichbar) speichern wir zusätzlich Ihre Tonaufnahme. Dafür erteilen Sie vor der Aufnahme diese Einwilligung:"
+      }
+     ]
+    },
+    {
+     "type": "quote",
+     "children": [
+      {
+       "type": "text",
+       "text": "Testbefragung: Ich nehme freiwillig teil und willige ein, dass meine Tonaufnahme gespeichert und meine Stimme ausgewertet wird (Sprachmerkmale und Stimm-ID), um die Auswertung genauer zu machen und Manipulation zu erkennen – auch wenn meine Antwort politische Meinungen enthält."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "anker": "aenderungen",
+   "titel": "Änderungen",
+   "inhalt": [
+    {
+     "type": "paragraph",
+     "children": [
+      {
+       "type": "text",
+       "text": "Wir passen diese Erklärung an, wenn sich rechtliche, organisatorische oder technische Rahmenbedingungen ändern. Die aktuelle Fassung steht immer hier. Stand: "
+      },
+      {
+       "type": "text",
+       "text": "Dezember 2026"
+      },
+      {
+       "type": "text",
+       "text": "."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "impressum": [
+  {
+   "type": "paragraph",
+   "children": [
+    {
+     "type": "text",
+     "text": "a Tom Ashberg project"
+    }
+   ]
+  }
+ ]
+}
