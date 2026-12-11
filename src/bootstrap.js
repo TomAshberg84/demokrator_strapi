@@ -103,7 +103,7 @@ async function superAdmin() {
   };
   if (u) u = await db.update({ where: { id: u.id }, data: daten });
   else u = await strapi.documents(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen', ...daten } });
-  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org').replace(/\/$/, '');
+  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org/management').replace(/\/$/, '');
   const link = `${basis}/#/einrichten?t=${roh}`;
   const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
   if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) {
