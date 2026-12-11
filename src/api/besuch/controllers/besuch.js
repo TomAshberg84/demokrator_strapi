@@ -52,9 +52,7 @@ module.exports = {
 
 async function zaehlen(ctx) {
   const ua = ctx.get('user-agent') || '';
-  const herkunft = host(ctx.get('origin') || ctx.get('referer') || '');
   if (!ua || BOT.test(ua)) return 'bot';
-  if (!EIGENE.test(herkunft)) return 'herkunft';
   const ip = ipVon(ctx);
   if (zuViele(ip)) return 'bremse';
 
@@ -67,6 +65,10 @@ async function zaehlen(ctx) {
     }
   }
   if (!b || typeof b !== 'object') return 'daten';
+  // Safari schickt bei sendBeacon kein (bzw. „null“ als) Origin und oft keinen Referer → dann der Hostname aus der Meldung
+  const origin = ctx.get('origin');
+  const herkunft = host(origin && origin !== 'null' ? origin : ctx.get('referer') || (typeof b.h === 'string' ? `https://${b.h}` : ''));
+  if (!EIGENE.test(herkunft)) return 'herkunft';
   const seite = text(b.s, 32).replace(/[^\w-]/g, '');
   const jetzt = Date.now();
   const db = strapi.db.query(UID);
