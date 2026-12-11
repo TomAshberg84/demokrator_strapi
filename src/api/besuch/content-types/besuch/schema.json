@@ -1,0 +1,27 @@
+{
+  "kind": "collectionType",
+  "collectionName": "besuche",
+  "info": {
+    "singularName": "besuch",
+    "pluralName": "besuche",
+    "displayName": "Besuche (Statistik)",
+    "description": "Seitenaufrufe ohne Cookies. „besucher“ ist ein Tages-Kennzeichen (Hash aus IP und Browser mit täglich neuem, danach verworfenem Schlüssel) – über Tage hinweg nicht wiedererkennbar. Keine IP gespeichert; Ort nur bis Stadt. Wird nach 400 Tagen gelöscht."
+  },
+  "options": { "draftAndPublish": false },
+  "attributes": {
+    "art": { "type": "enumeration", "enum": ["seite", "befragung"], "default": "seite", "required": true },
+    "tag": { "type": "string", "maxLength": 10, "required": true },
+    "start": { "type": "biginteger", "required": true },
+    "zuletzt": { "type": "biginteger", "required": true },
+    "pfad": { "type": "string", "maxLength": 300 },
+    "quelle": { "type": "string", "maxLength": 120 },
+    "land": { "type": "string", "maxLength": 2 },
+    "region": { "type": "string", "maxLength": 120 },
+    "stadt": { "type": "string", "maxLength": 120 },
+    "lat": { "type": "decimal" },
+    "lon": { "type": "decimal" },
+    "geraet": { "type": "enumeration", "enum": ["mobil", "tablet", "desktop"] },
+    "besucher": { "type": "string", "maxLength": 16, "required": true },
+    "seite": { "type": "string", "maxLength": 32 }
+  }
+}

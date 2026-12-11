@@ -82,10 +82,47 @@ async function teilnahmenNachtragen() {
   await store.set({ key: flag, value: true });
 }
 
+/**
+ * Super-Admin für management.demokrator.org aus MANAGEMENT_ADMIN_EMAIL: wird angelegt und bekommt eine
+ * Einladung (Link zum Festlegen von Passwort und Zwei-Faktor). Abgelaufene Einladungen werden neu verschickt.
+ */
+async function superAdmin() {
+  const email = String(process.env.MANAGEMENT_ADMIN_EMAIL || '').trim().toLowerCase();
+  if (!email) return;
+  const crypto = require('node:crypto');
+  const mails = require('./api/account/mails');
+  const UID = 'api::management.management-user';
+  const db = strapi.db.query(UID);
+  let u = await db.findOne({ where: { email } });
+  if (u && (u.status !== 'eingeladen' || (u.einladungBis && new Date(u.einladungBis) > new Date()))) return;
+  const TAGE = 7;
+  const roh = crypto.randomBytes(32).toString('hex');
+  const daten = {
+    einladungHash: crypto.createHash('sha256').update(roh).digest('hex'),
+    einladungBis: new Date(Date.now() + TAGE * 86400000),
+  };
+  if (u) u = await db.update({ where: { id: u.id }, data: daten });
+  else u = await strapi.documents(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen', ...daten } });
+  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org').replace(/\/$/, '');
+  const link = `${basis}/#/einrichten?t=${roh}`;
+  const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
+  if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) {
+    strapi.log.info(`[management] Einladung für ${email}: ${link}`);
+    return;
+  }
+  try {
+    await strapi.plugin('email').service('email').send({ to: email, ...mails.einladungMail({ link, rolle: 'superadmin', tage: TAGE, site }) });
+    strapi.log.info(`[management] Einladung an ${email} verschickt`);
+  } catch (e) {
+    strapi.log.error(`[management] Einladung an ${email} fehlgeschlagen: ${e.message}`);
+  }
+}
+
 module.exports = async () => {
   await setPublicReadPermissions();
   await backendPfadKorrigieren();
   await teilnahmenNachtragen();
+  await superAdmin();
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),

@@ -560,6 +560,136 @@ export interface ApiArticleArticle extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiBesuchBesuch extends Struct.CollectionTypeSchema {
+  collectionName: 'besuche';
+  info: {
+    description: 'Seitenaufrufe ohne Cookies. \u201Ebesucher\u201C ist ein Tages-Kennzeichen (Hash aus IP und Browser mit t\u00E4glich neuem, danach verworfenem Schl\u00FCssel) \u2013 \u00FCber Tage hinweg nicht wiedererkennbar. Keine IP gespeichert; Ort nur bis Stadt. Wird nach 400 Tagen gel\u00F6scht.';
+    displayName: 'Besuche (Statistik)';
+    pluralName: 'besuche';
+    singularName: 'besuch';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    art: Schema.Attribute.Enumeration<['seite', 'befragung']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'seite'>;
+    besucher: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 16;
+      }>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    geraet: Schema.Attribute.Enumeration<['mobil', 'tablet', 'desktop']>;
+    land: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 2;
+      }>;
+    lat: Schema.Attribute.Decimal;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::besuch.besuch'
+    > &
+      Schema.Attribute.Private;
+    lon: Schema.Attribute.Decimal;
+    pfad: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 300;
+      }>;
+    publishedAt: Schema.Attribute.DateTime;
+    quelle: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    region: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    seite: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 32;
+      }>;
+    stadt: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    start: Schema.Attribute.BigInteger & Schema.Attribute.Required;
+    tag: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 10;
+      }>;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    zuletzt: Schema.Attribute.BigInteger & Schema.Attribute.Required;
+  };
+}
+
+export interface ApiManagementManagementUser
+  extends Struct.CollectionTypeSchema {
+  collectionName: 'management_users';
+  info: {
+    description: 'Zug\u00E4nge zu management.demokrator.org (Passwort + Zwei-Faktor per Authenticator-App). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und richten Passwort und 2FA selbst ein.';
+    displayName: 'Management-Benutzer';
+    pluralName: 'management-users';
+    singularName: 'management-user';
+  };
+  options: {
+    draftAndPublish: false;
+  };
+  attributes: {
+    ags: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 8;
+      }>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    einladungBis: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    einladungHash: Schema.Attribute.String & Schema.Attribute.Private;
+    email: Schema.Attribute.Email &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique;
+    fehlversuche: Schema.Attribute.Integer &
+      Schema.Attribute.Private &
+      Schema.Attribute.DefaultTo<0>;
+    gesperrtBis: Schema.Attribute.DateTime & Schema.Attribute.Private;
+    land: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 2;
+      }>;
+    lastLoginAt: Schema.Attribute.DateTime;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<
+      'oneToMany',
+      'api::management.management-user'
+    > &
+      Schema.Attribute.Private;
+    logins: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
+    name: Schema.Attribute.String &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
+    passwortHash: Schema.Attribute.String & Schema.Attribute.Private;
+    publishedAt: Schema.Attribute.DateTime;
+    rolle: Schema.Attribute.Enumeration<['superadmin', 'kommune', 'land']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'kommune'>;
+    status: Schema.Attribute.Enumeration<['eingeladen', 'aktiv', 'gesperrt']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'eingeladen'>;
+    totpGeheim: Schema.Attribute.Text & Schema.Attribute.Private;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface ApiMemberMember extends Struct.CollectionTypeSchema {
   collectionName: 'members';
   info: {
@@ -621,6 +751,11 @@ export interface ApiMunicipalityMunicipality
     draftAndPublish: true;
   };
   attributes: {
+    ags: Schema.Attribute.String &
+      Schema.Attribute.Unique &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 8;
+      }>;
     articles: Schema.Attribute.Relation<'oneToMany', 'api::article.article'>;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
@@ -1268,6 +1403,8 @@ declare module '@strapi/strapi' {
       'admin::user': AdminUser;
       'api::account.account': ApiAccountAccount;
       'api::article.article': ApiArticleArticle;
+      'api::besuch.besuch': ApiBesuchBesuch;
+      'api::management.management-user': ApiManagementManagementUser;
       'api::member.member': ApiMemberMember;
       'api::municipality.municipality': ApiMunicipalityMunicipality;
       'api::survey.survey': ApiSurveySurvey;

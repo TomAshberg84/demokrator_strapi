@@ -19,4 +19,14 @@ module.exports = {
     },
     options: { rule: '15 3 * * *', tz: 'Europe/Berlin' },
   },
+  // Besucherstatistik: Einträge nach 400 Tagen löschen
+  besucheLoeschen: {
+    task: async ({ strapi }) => {
+      const { tagVon } = require('../src/lib/statistik');
+      const grenze = tagVon(Date.now() - 400 * 86400000);
+      const r = await strapi.db.query('api::besuch.besuch').deleteMany({ where: { tag: { $lt: grenze } } });
+      if (r?.count) strapi.log.info(`[statistik] ${r.count} alte Besuche gelöscht`);
+    },
+    options: { rule: '45 3 * * *', tz: 'Europe/Berlin' },
+  },
 };

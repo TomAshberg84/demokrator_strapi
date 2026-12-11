@@ -200,4 +200,34 @@ ${link ? knopf(link, linkText || 'Zur Website', { dunkel: true }) : ''}
 </div></body></html>`;
 }
 
-module.exports = { bestaetigenMail, codeMail, willkommenMail, seite, rahmen };
+/** Einladung zu management.demokrator.org (Passwort + Zwei-Faktor einrichten) */
+function einladungMail({ link, name, rolle, tage, site }) {
+  const wer = { superadmin: 'Super-Admin', kommune: 'Kommunalkonto', land: 'Landeskonto' }[rolle] || 'Management';
+  const text = [
+    name ? `Hallo ${name},` : 'Hallo,',
+    '',
+    `für Sie ist ein Zugang zu Demokrator Management eingerichtet (${wer}).`,
+    'Legen Sie über diesen Link Ihr Passwort fest und verbinden Sie eine Authenticator-App (z. B. Google Authenticator, 1Password, Microsoft Authenticator):',
+    link,
+    '',
+    `Der Link ist ${tage} Tage gültig und funktioniert nur einmal.`,
+    '',
+    'Demokrator',
+  ].join('\n');
+  const html = rahmen({
+    site,
+    vorschau: `Ihr Zugang zu Demokrator Management (${wer}) – Passwort und Zwei-Faktor einrichten.`,
+    label: `Management · ${wer}`,
+    titel: 'Ihr Zugang.',
+    akzent: 'Zwei Minuten.',
+    inhalt: [
+      absatz(`${name ? `Hallo ${esc(name)}, f` : 'F'}ür Sie ist ein Zugang zu <b>Demokrator Management</b> eingerichtet. Legen Sie Ihr Passwort fest und verbinden Sie eine Authenticator-App – danach melden Sie sich immer mit Passwort und dem Code aus der App an.`),
+      knopf(link, 'Zugang einrichten'),
+      absatz(`Der Link ist ${tage} Tage gültig und funktioniert nur einmal.`, { klein: true, grau: true }),
+    ].join('\n'),
+    fuss: '<p style="margin:0 0 10px">Nicht erwartet? Dann ignorieren Sie diese E-Mail – ohne Einrichtung passiert nichts.</p>',
+  });
+  return { subject: `Ihr Zugang zu Demokrator Management`, text, html };
+}
+
+module.exports = { bestaetigenMail, codeMail, willkommenMail, einladungMail, seite, rahmen };
