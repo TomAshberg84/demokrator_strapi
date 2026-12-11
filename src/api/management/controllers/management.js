@@ -99,6 +99,7 @@ module.exports = {
     if (gesperrt(u)) return ctx.tooManyRequests('Zu viele Fehlversuche – bitte in 15 Minuten erneut versuchen');
 
     const ersteinrichtung = !eingerichtet(u);
+    let zustellung = null;
     const kuerzlich = u.codeGesendet && Date.now() - new Date(u.codeGesendet).getTime() < 60000 && u.codeBis && new Date(u.codeBis) > new Date();
     if (!kuerzlich) {
       const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
@@ -110,14 +111,14 @@ module.exports = {
       if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) strapi.log.info(`[management] Code für ${email}: ${code}`);
       else {
         try {
-          await sende({ to: email, ...mails.managementCodeMail({ code, minuten: CODE_MIN, site, ersteinrichtung }) });
+          zustellung = await sende({ to: email, ...mails.managementCodeMail({ code, minuten: CODE_MIN, site, ersteinrichtung }) });
         } catch (e) {
           strapi.log.error(`[management] Code-Mail fehlgeschlagen: ${e.message}`);
           return ctx.internalServerError('E-Mail konnte nicht gesendet werden');
         }
       }
     }
-    ctx.body = { ok: true, ersteinrichtung };
+    ctx.body = { ok: true, ersteinrichtung, ...(zustellung?.fehler ? { smtpFehler: zustellung.fehler } : {}) };
   },
 
   async loginCode(ctx) {
