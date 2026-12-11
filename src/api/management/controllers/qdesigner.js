@@ -4,7 +4,7 @@
 //
 // Eine Befragung aus dem QDesigner wird sofort veröffentlicht. Danach übernehmen die bestehenden
 // Document-Middlewares: fourtytwo-Abgleich (Kamata) und Neubau der Website.
-// Vorgaben für alles, was der Wizard nicht abfragt: Anrede „Sie“, 42 Sekunden, .NET-Pfad „demokrator“.
+// Vorgaben für alles, was der Wizard nicht abfragt: Anrede „Sie“, .NET-Pfad „demokrator“. Sprechzeit: 42, 60 oder 100 s.
 
 const { benutzer } = require('./management');
 const fourtytwo = require('../../../lib/fourtytwo');
@@ -54,8 +54,10 @@ function pruefen(b) {
     maxAnswers = Number(b.maxAnswers);
     if (!Number.isInteger(maxAnswers) || maxAnswers < 1 || maxAnswers > 10000000) return { fehler: 'Das Limit muss eine ganze Zahl ab 1 sein.' };
   }
+  const recordingSeconds = b.recordingSeconds === undefined || b.recordingSeconds === null ? 42 : Number(b.recordingSeconds);
+  if (![42, 60, 100].includes(recordingSeconds)) return { fehler: 'Die Sprechzeit muss 42, 60 oder 100 Sekunden sein.' };
   return {
-    daten: { title, question, description: description || null, startsAt, endsAt, maxAnswers, testbefragung: b.testbefragung === true, isMaster: b.isMaster === true && b.testbefragung !== true },
+    daten: { recordingSeconds, title, question, description: description || null, startsAt, endsAt, maxAnswers, testbefragung: b.testbefragung === true, isMaster: b.isMaster === true && b.testbefragung !== true },
   };
 }
 
@@ -111,7 +113,7 @@ module.exports = {
     const { daten, fehler } = pruefen(ctx.request.body || {});
     if (fehler) return ctx.badRequest(fehler);
     const doc = await strapi.documents(UID).create({
-      data: { ...daten, slug: await freierSlug(daten.title), address: 'Sie', backendPath: 'demokrator', recordingSeconds: 42, fourtytwo: true },
+      data: { ...daten, slug: await freierSlug(daten.title), address: 'Sie', backendPath: 'demokrator', fourtytwo: true },
       status: 'published',
     });
     ctx.status = 201;
