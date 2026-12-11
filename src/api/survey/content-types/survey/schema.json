@@ -25,6 +25,10 @@
       "type": "text",
       "required": true
     },
+    "description": {
+      "type": "text",
+      "maxLength": 600
+    },
     "topic": {
       "type": "string"
     },
@@ -60,6 +64,11 @@
     },
     "endsAt": {
       "type": "datetime"
+    },
+    "maxAnswers": {
+      "type": "integer",
+      "min": 1,
+      "max": 10000000
     },
     "municipality": {
       "type": "relation",

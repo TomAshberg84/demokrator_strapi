@@ -978,6 +978,10 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
+    description: Schema.Attribute.Text &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 600;
+      }>;
     endsAt: Schema.Attribute.DateTime;
     fourtytwo: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<true>;
     isMaster: Schema.Attribute.Boolean & Schema.Attribute.DefaultTo<false>;
@@ -987,6 +991,14 @@ export interface ApiSurveySurvey extends Struct.CollectionTypeSchema {
       'api::survey.survey'
     > &
       Schema.Attribute.Private;
+    maxAnswers: Schema.Attribute.Integer &
+      Schema.Attribute.SetMinMax<
+        {
+          max: 10000000;
+          min: 1;
+        },
+        number
+      >;
     municipality: Schema.Attribute.Relation<
       'manyToOne',
       'api::municipality.municipality'

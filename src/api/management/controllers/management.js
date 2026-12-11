@@ -91,6 +91,8 @@ const nichtErlaubt = (ctx) => {
 };
 
 module.exports = {
+  benutzer,
+
   async login(ctx) {
     if (zuViele(ctx.request.ip)) return ctx.tooManyRequests('Zu viele Versuche');
     const email = String((ctx.request.body || {}).email || '').trim().toLowerCase();

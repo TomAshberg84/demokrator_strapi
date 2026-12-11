@@ -42,6 +42,7 @@ function einstellungen(s) {
     frage: s.question,
     beginnt: s.startsAt || null,
     endet: s.endsAt || null,
+    max_antworten: s.maxAnswers || null,
     aktiv: s.fourtytwo !== false,
     test,
     audio_speichern: test,
@@ -99,4 +100,21 @@ function middleware(strapi) {
   };
 }
 
-module.exports = { middleware, abgleichen, einstellungen };
+/** Anzahl der Antworten je Befragung (Slug → Zahl) aus fourtytwo; leer, wenn Kamata nicht erreichbar ist. */
+async function anzahlen() {
+  if (!basis()) return {};
+  try {
+    const { befragungen } = await kamata('GET', '');
+    return Object.fromEntries(befragungen.map((b) => [b.slug, b.antworten ?? null]));
+  } catch {
+    return {};
+  }
+}
+
+/** Kennzahlen einer Befragung aus fourtytwo (Anzahl, Wörter, Dauer, Stimmlage als Summe, Verlauf). */
+async function auswertung(slug) {
+  if (!basis()) return null;
+  return kamata('GET', `/${encodeURIComponent(slug)}/auswertung`);
+}
+
+module.exports = { middleware, abgleichen, einstellungen, anzahlen, auswertung };
