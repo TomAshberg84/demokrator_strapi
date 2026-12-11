@@ -446,7 +446,7 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
 export interface ApiAccountAccount extends Struct.CollectionTypeSchema {
   collectionName: 'accounts';
   info: {
-    description: 'Demokrator-Konten. Angelegt nach einer Befragung oder unter /konto/, best\u00E4tigt per Code an die E-Mail-Adresse. \u201Enewsletter\u201C = Einwilligung in E-Mails.';
+    description: 'Demokrator-Konten. Angelegt nach einer Befragung oder unter /konto/, best\u00E4tigt per Code an die E-Mail-Adresse. \u201Enewsletter\u201C = Einwilligung in E-Mails. \u201Ebefragungen\u201C = Slugs der Befragungen, an denen die Person teilgenommen hat (ohne Antwort, ohne Zeitpunkt). \u201Ezugang\u201C: teilnahme = nur diese Ergebnisse, alle = alle Ergebnisse (von Hand freischalten).';
     displayName: 'Konten';
     pluralName: 'accounts';
     singularName: 'account';
@@ -458,6 +458,12 @@ export interface ApiAccountAccount extends Struct.CollectionTypeSchema {
     attempts: Schema.Attribute.Integer &
       Schema.Attribute.Private &
       Schema.Attribute.DefaultTo<0>;
+    befragungen: Schema.Attribute.JSON;
+    befragungOffen: Schema.Attribute.String &
+      Schema.Attribute.Private &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 120;
+      }>;
     codeExpires: Schema.Attribute.DateTime & Schema.Attribute.Private;
     codeHash: Schema.Attribute.String & Schema.Attribute.Private;
     consentAt: Schema.Attribute.DateTime;
@@ -499,6 +505,9 @@ export interface ApiAccountAccount extends Struct.CollectionTypeSchema {
     updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
     verifiedAt: Schema.Attribute.DateTime;
+    zugang: Schema.Attribute.Enumeration<['teilnahme', 'alle']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'teilnahme'>;
   };
 }
 
