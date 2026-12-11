@@ -89,33 +89,16 @@ async function teilnahmenNachtragen() {
 async function superAdmin() {
   const email = String(process.env.MANAGEMENT_ADMIN_EMAIL || '').trim().toLowerCase();
   if (!email) return;
-  const crypto = require('node:crypto');
-  const mails = require('./api/account/mails');
-  const UID = 'api::management.management-user';
+  const { einladen, UID } = require('./lib/einladung');
   const db = strapi.db.query(UID);
   let u = await db.findOne({ where: { email } });
-  if (u && (u.status !== 'eingeladen' || (u.einladungBis && new Date(u.einladungBis) > new Date()))) return;
-  const TAGE = 7;
-  const roh = crypto.randomBytes(32).toString('hex');
-  const daten = {
-    einladungHash: crypto.createHash('sha256').update(roh).digest('hex'),
-    einladungBis: new Date(Date.now() + TAGE * 86400000),
-  };
-  if (u) u = await db.update({ where: { id: u.id }, data: daten });
-  else u = await strapi.documents(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen', ...daten } });
-  const basis = (process.env.MANAGEMENT_URL || 'https://management.demokrator.org/management').replace(/\/$/, '');
-  const link = `${basis}/#/einrichten?t=${roh}`;
-  const site = (process.env.SITE_URL || 'https://www.demokrator.org').replace(/\/$/, '');
-  if (process.env.ACCOUNT_LOG_CODES === 'true' && !process.env.SMTP_HOST) {
-    strapi.log.info(`[management] Einladung für ${email}: ${link}`);
+  if (!u) {
+    // Anlegen löst über die Lifecycle-Regel die Einladung aus
+    await strapi.documents(UID).create({ data: { email, rolle: 'superadmin', status: 'eingeladen' } });
     return;
   }
-  try {
-    await strapi.plugin('email').service('email').send({ to: email, ...mails.einladungMail({ link, rolle: 'superadmin', tage: TAGE, site }) });
-    strapi.log.info(`[management] Einladung an ${email} verschickt`);
-  } catch (e) {
-    strapi.log.error(`[management] Einladung an ${email} fehlgeschlagen: ${e.message}`);
-  }
+  // Noch nicht eingerichtet und Einladung abgelaufen → neue Einladung
+  if (u.status === 'eingeladen' && (!u.einladungBis || new Date(u.einladungBis) < new Date())) await einladen(strapi, u);
 }
 
 module.exports = async () => {

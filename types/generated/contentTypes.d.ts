@@ -634,7 +634,7 @@ export interface ApiManagementManagementUser
   extends Struct.CollectionTypeSchema {
   collectionName: 'management_users';
   info: {
-    description: 'Zug\u00E4nge zu management.demokrator.org (Passwort + Zwei-Faktor per Authenticator-App). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und richten Passwort und 2FA selbst ein.';
+    description: 'Zug\u00E4nge zu management.demokrator.org (Passwort + Zwei-Faktor per Authenticator-App). Rollen: superadmin, kommune (mit Gemeindeschl\u00FCssel), land (mit Landesschl\u00FCssel). Getrennt von den B\u00FCrgerkonten. Neue Benutzer werden eingeladen und richten Passwort und 2FA selbst ein. Neu anlegen = Einladung per E-Mail. \u201EeinladungSenden\u201C anhaken und speichern = neue Einladung (setzt Passwort und Zwei-Faktor zur\u00FCck).';
     displayName: 'Management-Benutzer';
     pluralName: 'management-users';
     singularName: 'management-user';
@@ -652,6 +652,8 @@ export interface ApiManagementManagementUser
       Schema.Attribute.Private;
     einladungBis: Schema.Attribute.DateTime & Schema.Attribute.Private;
     einladungHash: Schema.Attribute.String & Schema.Attribute.Private;
+    einladungSenden: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
     email: Schema.Attribute.Email &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
