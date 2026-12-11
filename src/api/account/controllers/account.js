@@ -62,7 +62,21 @@ const oeffentlich = (a) => ({
   plz: a.plz || null,
   newsletter: !!a.newsletter,
   seit: a.verifiedAt,
+  zugang: a.zugang === 'alle' ? 'alle' : 'teilnahme',
+  befragungen: Array.isArray(a.befragungen) ? a.befragungen : [],
 });
+
+// Teilnahme: nur der Slug einer existierenden Befragung, ohne Antwort und ohne Zeitpunkt.
+async function befragungPruefen(slug) {
+  const s = String(slug || '').trim().slice(0, 120);
+  if (!s) return null;
+  const gibt = await strapi.db.query('api::survey.survey').findOne({ where: { slug: s }, select: ['id'] });
+  return gibt ? s : null;
+}
+const mitBefragung = (liste, slug) => {
+  const l = Array.isArray(liste) ? liste : [];
+  return slug && !l.includes(slug) ? [...l, slug] : l;
+};
 
 // ---------- Bremse je IP (pro Prozess): höchstens 12 Anfragen in 10 Minuten ----------
 
@@ -171,7 +185,9 @@ module.exports = {
     const code = String(crypto.randomInt(0, 1000000)).padStart(6, '0');
     const heute = a?.lastSentAt && new Date(a.lastSentAt).toDateString() === jetzt.toDateString();
     const neu = !a || a.status !== 'verified';
+    const befragung = await befragungPruefen(b.source);
     const daten = {
+      befragungOffen: befragung || a?.befragungOffen || null,
       codeHash: hash(email, code),
       codeExpires: new Date(jetzt.getTime() + GUELTIG_MIN * 60 * 1000),
       attempts: 0,
@@ -220,7 +236,15 @@ module.exports = {
     const neu = a.status !== 'verified';
     const jetzt = new Date();
     const token = a.token || crypto.randomBytes(24).toString('hex');
-    const daten = { codeHash: null, codeExpires: null, attempts: 0, lastLoginAt: jetzt, token };
+    const daten = {
+      codeHash: null,
+      codeExpires: null,
+      attempts: 0,
+      lastLoginAt: jetzt,
+      token,
+      befragungen: mitBefragung(a.befragungen, a.befragungOffen),
+      befragungOffen: null,
+    };
     if (neu) Object.assign(daten, { status: 'verified', verifiedAt: jetzt, consentAt: a.newsletter ? jetzt : null });
     const neuStand = await db.update({ where: { id: a.id }, data: daten });
 
@@ -256,6 +280,16 @@ module.exports = {
       if (!daten.newsletter && a.newsletter) daten.newsletterOffAt = new Date();
     }
     const neu = await strapi.db.query(UID).update({ where: { id: a.id }, data: daten });
+    ctx.body = { account: oeffentlich(neu) };
+  },
+
+  // Bereits angemeldet und eine Befragung abgeschlossen: Teilnahme im Konto vermerken
+  async teilnahme(ctx) {
+    const a = await konto(ctx);
+    if (!a) return ctx.unauthorized('Nicht angemeldet');
+    const slug = await befragungPruefen((ctx.request.body || {}).befragung);
+    if (!slug) return ctx.badRequest('Befragung unbekannt');
+    const neu = await strapi.db.query(UID).update({ where: { id: a.id }, data: { befragungen: mitBefragung(a.befragungen, slug) } });
     ctx.body = { account: oeffentlich(neu) };
   },
 

@@ -63,9 +63,29 @@ async function backendPfadKorrigieren() {
   await store.set({ key: flag, value: true });
 }
 
+/** Einmalig: Bestehende Konten, die aus einer Befragung kamen (source = Slug), bekommen die Teilnahme vermerkt. */
+async function teilnahmenNachtragen() {
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = 'fix:teilnahmen-aus-source';
+  if (await store.get({ key: flag })) return;
+  const slugs = new Set((await strapi.db.query('api::survey.survey').findMany({ select: ['slug'] })).map((x) => x.slug));
+  const konten = await strapi.db.query('api::account.account').findMany({ select: ['id', 'source', 'befragungen'] });
+  let n = 0;
+  for (const k of konten) {
+    const l = Array.isArray(k.befragungen) ? k.befragungen : [];
+    if (k.source && slugs.has(k.source) && !l.includes(k.source)) {
+      await strapi.db.query('api::account.account').update({ where: { id: k.id }, data: { befragungen: [...l, k.source] } });
+      n++;
+    }
+  }
+  if (n) strapi.log.info(`Konten: Teilnahme bei ${n} Konten nachgetragen`);
+  await store.set({ key: flag, value: true });
+}
+
 module.exports = async () => {
   await setPublicReadPermissions();
   await backendPfadKorrigieren();
+  await teilnahmenNachtragen();
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),
