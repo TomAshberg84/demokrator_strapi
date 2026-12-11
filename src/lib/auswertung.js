@@ -123,12 +123,22 @@ async function analytics(z) {
     const p = seiten.find((x) => x.stadt === stadt && x.lat != null);
     return { stadt, region: region || null, land: land || null, besucher: o.besucher, aufrufe: o.aufrufe, lat: p?.lat ?? null, lon: p?.lon ?? null };
   });
-  const punkte = [
-    ...zaehle(seiten.filter((x) => x.lat != null), (x) => `${x.lat}|${x.lon}`).entries(),
-  ].map(([k, v]) => {
-    const [lat, lon] = k.split('|').map(Number);
-    return { lat, lon, besucher: v.besucher.size };
-  });
+  // Kartenpunkte: je Gebiet (Stadt, sonst auf 0,1° gerundet), live = in den letzten 5 Minuten aktiv
+  const gebiete = new Map();
+  for (const x of seiten) {
+    if (x.lat == null || x.lon == null) continue;
+    const k = x.stadt ? `${x.stadt}|${x.region || ''}|${x.land || ''}` : `${x.lat.toFixed(1)}|${x.lon.toFixed(1)}`;
+    let g = gebiete.get(k);
+    if (!g) {
+      g = { lat: x.lat, lon: x.lon, stadt: x.stadt || null, region: x.region || null, land: x.land || null, besucher: new Set(), live: new Set() };
+      gebiete.set(k, g);
+    }
+    g.besucher.add(x.besucher);
+    if (x.zuletzt >= jetzt - 5 * 60000) g.live.add(x.besucher);
+  }
+  const punkte = [...gebiete.values()]
+    .map((g) => ({ ...g, besucher: g.besucher.size, live: g.live.size }))
+    .sort((a, b) => b.besucher - a.besucher);
 
   return {
     zeitraum: z,
