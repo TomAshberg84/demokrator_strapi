@@ -1,21 +1,26 @@
 'use strict';
 
-// E-Mails direkt über das eigene Postfach (SMTP_*), am Strapi-E-Mail-Plugin vorbei:
-// Strapi Cloud setzt dort seinen eigenen Absender ein. Absender: EMAIL_FROM (sonst SMTP_USER).
-// Ohne SMTP_HOST (lokal) fällt es auf das Strapi-E-Mail-Plugin zurück.
+// E-Mails direkt über das eigene Postfach (Strato, SMTP), am Strapi-E-Mail-Plugin vorbei.
+// Variablen wie bei EllaCooper: SMTP_USERNAME, SMTP_PASSWORD (ältere Namen SMTP_USER, SMTP_PASS gehen auch),
+// optional SMTP_HOST (Standard smtp.strato.de), SMTP_PORT (465), EMAIL_FROM (sonst der Benutzer), EMAIL_REPLY_TO.
+// Ohne Benutzer fällt es auf das Strapi-E-Mail-Plugin zurück.
 
 const nodemailer = require('nodemailer');
 
+const benutzer = () => process.env.SMTP_USERNAME || process.env.SMTP_USER || '';
+const passwort = () => process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '';
+const host = () => process.env.SMTP_HOST || 'smtp.strato.de';
+
 let transport = null;
 function smtp() {
-  if (!process.env.SMTP_HOST) return null;
+  if (!benutzer()) return null;
   if (!transport) {
     const port = Number(process.env.SMTP_PORT || 465);
     transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
+      host: host(),
       port,
       secure: port === 465,
-      auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      auth: { user: benutzer(), pass: passwort() },
       connectionTimeout: 10000,
       greetingTimeout: 10000,
       socketTimeout: 20000,
@@ -25,7 +30,7 @@ function smtp() {
 }
 
 const absender = () => {
-  const adresse = process.env.EMAIL_FROM || process.env.SMTP_USER;
+  const adresse = process.env.EMAIL_FROM || benutzer();
   if (!adresse) return undefined;
   return /</.test(adresse) ? adresse : `"Demokrator" <${adresse}>`;
 };
@@ -51,4 +56,19 @@ async function sende({ to, subject, text, html }) {
   return { weg: 'ersatz' };
 }
 
-module.exports = { sende };
+/** Beim Start ins Log (ohne Geheimnisse): welcher Weg aktiv ist und ob Strato die Anmeldung annimmt. */
+async function pruefen() {
+  const t = smtp();
+  if (!t) {
+    strapi.log.warn('[mail] Kein SMTP_USERNAME gesetzt – E-Mails gehen über den Strapi-Standardversand.');
+    return;
+  }
+  try {
+    await t.verify();
+    strapi.log.info(`[mail] SMTP bereit: ${host()} als ${benutzer()}, Absender ${absender()}`);
+  } catch (e) {
+    strapi.log.error(`[mail] SMTP-Anmeldung bei ${host()} als ${benutzer()} fehlgeschlagen (${e.code || e.responseCode || 'SMTP'}): ${e.message}`);
+  }
+}
+
+module.exports = { sende, pruefen };

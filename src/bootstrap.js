@@ -2,6 +2,7 @@
 
 const { voices, surveys, articles } = require('../data/seed.json');
 const { importMembers } = require('./lib/members-import');
+const { pruefen: mailPruefen } = require('./lib/mail');
 
 const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member', 'legal', 'startseite'];
 
@@ -151,6 +152,8 @@ async function superAdmin() {
 }
 
 module.exports = async () => {
+  // SMTP-Anmeldung im Hintergrund prüfen (Ergebnis im Log, blockiert den Start nicht)
+  mailPruefen().catch(() => {});
   await setPublicReadPermissions();
   await backendPfadKorrigieren();
   await teilnahmenNachtragen();
