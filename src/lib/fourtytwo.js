@@ -133,9 +133,9 @@ function analyseBereit() {
   return !!((process.env.KAMATA_URL || '') && process.env.KAMATA_ANALYSE_KEY);
 }
 
-async function analyse(methode, slug, pfad = '', koerper = undefined) {
+async function analyse(methode, slug, pfad = '', koerper = undefined, bereich = 'vektorraum') {
   const url = (process.env.KAMATA_URL || '').replace(/\/$/, '');
-  const res = await fetch(`${url}/v1/fourtytwo/befragung/verwaltung/${encodeURIComponent(slug)}/vektorraum${pfad}`, {
+  const res = await fetch(`${url}/v1/fourtytwo/befragung/verwaltung/${encodeURIComponent(slug)}/${bereich}${pfad}`, {
     method: methode,
     headers: { 'x-api-key': process.env.KAMATA_ANALYSE_KEY, ...(koerper ? { 'content-type': 'application/json' } : {}) },
     body: koerper ? JSON.stringify(koerper) : undefined,
@@ -163,6 +163,10 @@ const vektorraum = {
   ggStarten: (slug, raum, daten) => analyse('POST', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen`, daten),
   gg: (slug, raum, gg) => analyse('GET', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen/${encodeURIComponent(gg)}`),
   ggLoeschen: (slug, raum, gg) => analyse('DELETE', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen/${encodeURIComponent(gg)}`),
+  // Gespräch mit den Daten (Verlauf je Befragung)
+  gespraech: (slug) => analyse('GET', slug, '', undefined, 'gespraech'),
+  fragen: (slug, daten) => analyse('POST', slug, '', daten, 'gespraech'),
+  leeren: (slug) => analyse('DELETE', slug, '', undefined, 'gespraech'),
 };
 
 module.exports = { middleware, abgleichen, einstellungen, anzahlen, auswertung, analyseBereit, vektorraum, KamataFehler };

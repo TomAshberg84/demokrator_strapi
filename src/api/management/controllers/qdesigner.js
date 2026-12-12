@@ -218,6 +218,45 @@ module.exports = {
     }
   },
 
+  /** Gespräch mit den Daten einer Befragung (QAnalyzer): Verlauf, Frage zu einer Auswahl, Verlauf leeren (Proxy zu Kamata). */
+  async gespraech(ctx) {
+    if (!(await superadmin(ctx))) return;
+    const da = await strapi.documents(UID).findOne({ documentId: String(ctx.params.id || ''), status: 'draft', fields: ['slug'] });
+    if (!da) return ctx.notFound('Befragung nicht gefunden');
+    if (!fourtytwo.analyseBereit()) {
+      ctx.body = { eingerichtet: false };
+      return;
+    }
+    try {
+      const m = ctx.request.method;
+      let r;
+      if (m === 'POST') {
+        const b = ctx.request.body || {};
+        const frage = typeof b.frage === 'string' ? b.frage.trim().slice(0, 1000) : '';
+        const raum = typeof b.raum === 'string' && /^[0-9a-f]{32}$/.test(b.raum) ? b.raum : null;
+        const nrs = Array.isArray(b.nrs) ? b.nrs.filter((n) => Number.isInteger(n) && n >= 0).slice(0, 50000) : [];
+        if (frage.length < 2 || !raum || !nrs.length) {
+          ctx.status = 422;
+          ctx.body = { fehler: 'eingabe_unvollstaendig' };
+          return;
+        }
+        const auswahl = typeof b.auswahl === 'string' ? b.auswahl.trim().slice(0, 200) || null : null;
+        r = await fourtytwo.vektorraum.fragen(da.slug, { frage, raum, nrs, auswahl });
+      } else if (m === 'DELETE') r = await fourtytwo.vektorraum.leeren(da.slug);
+      else r = await fourtytwo.vektorraum.gespraech(da.slug);
+      ctx.body = { eingerichtet: true, ...r };
+    } catch (e) {
+      if (e instanceof fourtytwo.KamataFehler && e.status < 500) {
+        ctx.status = e.status === 404 ? 404 : e.status === 422 ? 422 : 409;
+        ctx.body = { fehler: e.detail };
+        return;
+      }
+      strapi.log.warn(`QAnalyzer: ${e.message}`);
+      ctx.status = 502;
+      ctx.body = { fehler: 'nicht_erreichbar' };
+    }
+  },
+
   /** Sofort beenden: Ende auf jetzt setzen (die Antworten bleiben, die Befragung bleibt sichtbar als beendet). */
   async beenden(ctx) {
     if (!(await superadmin(ctx))) return;
