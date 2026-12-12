@@ -20,5 +20,9 @@ module.exports = {
     { method: 'POST', path: '/management/befragungen/:id/vektorraum', handler: 'qdesigner.vektorraum', config: offen },
     { method: 'GET', path: '/management/befragungen/:id/vektorraum/:raum', handler: 'qdesigner.vektorraum', config: offen },
     { method: 'DELETE', path: '/management/befragungen/:id/vektorraum/:raum', handler: 'qdesigner.vektorraum', config: offen },
+    { method: 'GET', path: '/management/befragungen/:id/vektorraum/:raum/gegenueberstellungen', handler: 'qdesigner.gegenueberstellung', config: offen },
+    { method: 'POST', path: '/management/befragungen/:id/vektorraum/:raum/gegenueberstellungen', handler: 'qdesigner.gegenueberstellung', config: offen },
+    { method: 'GET', path: '/management/befragungen/:id/vektorraum/:raum/gegenueberstellungen/:gg', handler: 'qdesigner.gegenueberstellung', config: offen },
+    { method: 'DELETE', path: '/management/befragungen/:id/vektorraum/:raum/gegenueberstellungen/:gg', handler: 'qdesigner.gegenueberstellung', config: offen },
   ],
 };

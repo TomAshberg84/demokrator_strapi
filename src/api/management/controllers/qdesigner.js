@@ -177,6 +177,47 @@ module.exports = {
     }
   },
 
+  /** Entweder-oder: eine Auswahl von Aussagen eines Vektorraums zwei Positionen zuordnen (Proxy zu Kamata). */
+  async gegenueberstellung(ctx) {
+    if (!(await superadmin(ctx))) return;
+    const da = await strapi.documents(UID).findOne({ documentId: String(ctx.params.id || ''), status: 'draft', fields: ['slug'] });
+    if (!da) return ctx.notFound('Befragung nicht gefunden');
+    if (!fourtytwo.analyseBereit()) {
+      ctx.body = { eingerichtet: false };
+      return;
+    }
+    const raum = String(ctx.params.raum || '');
+    const gg = ctx.params.gg ? String(ctx.params.gg) : null;
+    if (!/^[0-9a-f]{32}$/.test(raum) || (gg && !/^[0-9a-f]{32}$/.test(gg))) return ctx.notFound('Nicht gefunden');
+    try {
+      const m = ctx.request.method;
+      let r;
+      if (m === 'POST') {
+        const b = ctx.request.body || {};
+        const text = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
+        const nrs = Array.isArray(b.nrs) ? b.nrs.filter((n) => Number.isInteger(n) && n >= 0).slice(0, 2000) : [];
+        const daten = { pol_a: text(b.pol_a, 200), pol_b: text(b.pol_b, 200), nrs, titel: text(b.titel, 200) || null, auswahl: text(b.auswahl, 200) || null };
+        if (daten.pol_a.length < 2 || daten.pol_b.length < 2 || !nrs.length) {
+          ctx.status = 422;
+          ctx.body = { fehler: 'eingabe_unvollstaendig' };
+          return;
+        }
+        r = await fourtytwo.vektorraum.ggStarten(da.slug, raum, daten);
+      } else if (m === 'DELETE') r = await fourtytwo.vektorraum.ggLoeschen(da.slug, raum, gg);
+      else r = gg ? await fourtytwo.vektorraum.gg(da.slug, raum, gg) : await fourtytwo.vektorraum.ggListe(da.slug, raum);
+      ctx.body = { eingerichtet: true, ...r };
+    } catch (e) {
+      if (e instanceof fourtytwo.KamataFehler && e.status < 500) {
+        ctx.status = e.status === 404 ? 404 : e.status === 422 ? 422 : 409;
+        ctx.body = { fehler: e.detail };
+        return;
+      }
+      strapi.log.warn(`QAnalyzer: ${e.message}`);
+      ctx.status = 502;
+      ctx.body = { fehler: 'nicht_erreichbar' };
+    }
+  },
+
   /** Sofort beenden: Ende auf jetzt setzen (die Antworten bleiben, die Befragung bleibt sichtbar als beendet). */
   async beenden(ctx) {
     if (!(await superadmin(ctx))) return;

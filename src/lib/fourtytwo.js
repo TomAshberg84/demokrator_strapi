@@ -133,11 +133,12 @@ function analyseBereit() {
   return !!((process.env.KAMATA_URL || '') && process.env.KAMATA_ANALYSE_KEY);
 }
 
-async function analyse(methode, slug, pfad = '') {
+async function analyse(methode, slug, pfad = '', koerper = undefined) {
   const url = (process.env.KAMATA_URL || '').replace(/\/$/, '');
   const res = await fetch(`${url}/v1/fourtytwo/befragung/verwaltung/${encodeURIComponent(slug)}/vektorraum${pfad}`, {
     method: methode,
-    headers: { 'x-api-key': process.env.KAMATA_ANALYSE_KEY },
+    headers: { 'x-api-key': process.env.KAMATA_ANALYSE_KEY, ...(koerper ? { 'content-type': 'application/json' } : {}) },
+    body: koerper ? JSON.stringify(koerper) : undefined,
     signal: AbortSignal.timeout(60000),
   });
   if (!res.ok) {
@@ -157,6 +158,11 @@ const vektorraum = {
   rechnen: (slug) => analyse('POST', slug),
   inhalt: (slug, raum) => analyse('GET', slug, `/${encodeURIComponent(raum)}`),
   loeschen: (slug, raum) => analyse('DELETE', slug, `/${encodeURIComponent(raum)}`),
+  // Entweder-oder über eine Auswahl von Aussagen
+  ggListe: (slug, raum) => analyse('GET', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen`),
+  ggStarten: (slug, raum, daten) => analyse('POST', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen`, daten),
+  gg: (slug, raum, gg) => analyse('GET', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen/${encodeURIComponent(gg)}`),
+  ggLoeschen: (slug, raum, gg) => analyse('DELETE', slug, `/${encodeURIComponent(raum)}/gegenueberstellungen/${encodeURIComponent(gg)}`),
 };
 
 module.exports = { middleware, abgleichen, einstellungen, anzahlen, auswertung, analyseBereit, vektorraum, KamataFehler };
