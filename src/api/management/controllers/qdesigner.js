@@ -146,6 +146,37 @@ module.exports = {
     }
   },
 
+  /** QAnalyzer: Versionen des Vektorraums (ohne Inhalt) bzw. neue Version rechnen / Inhalt / löschen. */
+  async vektorraum(ctx) {
+    if (!(await superadmin(ctx))) return;
+    const da = await strapi.documents(UID).findOne({ documentId: String(ctx.params.id || ''), status: 'draft', fields: ['slug'] });
+    if (!da) return ctx.notFound('Befragung nicht gefunden');
+    if (!fourtytwo.analyseBereit()) {
+      ctx.body = { eingerichtet: false };
+      return;
+    }
+    const raum = ctx.params.raum ? String(ctx.params.raum) : null;
+    if (raum && !/^[0-9a-f]{32}$/.test(raum)) return ctx.notFound('Version nicht gefunden');
+    try {
+      const m = ctx.request.method;
+      const r =
+        m === 'POST' ? await fourtytwo.vektorraum.rechnen(da.slug)
+        : m === 'DELETE' ? await fourtytwo.vektorraum.loeschen(da.slug, raum)
+        : raum ? await fourtytwo.vektorraum.inhalt(da.slug, raum)
+        : await fourtytwo.vektorraum.liste(da.slug);
+      ctx.body = { eingerichtet: true, ...r };
+    } catch (e) {
+      if (e instanceof fourtytwo.KamataFehler && e.status < 500) {
+        ctx.status = e.status === 404 ? 404 : e.status === 422 ? 422 : 409;
+        ctx.body = { fehler: e.detail };
+        return;
+      }
+      strapi.log.warn(`QAnalyzer: ${e.message}`);
+      ctx.status = 502;
+      ctx.body = { fehler: 'nicht_erreichbar' };
+    }
+  },
+
   /** Sofort beenden: Ende auf jetzt setzen (die Antworten bleiben, die Befragung bleibt sichtbar als beendet). */
   async beenden(ctx) {
     if (!(await superadmin(ctx))) return;

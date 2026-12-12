@@ -15,5 +15,10 @@ module.exports = {
     { method: 'PUT', path: '/management/befragungen/:id', handler: 'qdesigner.aendern', config: offen },
     { method: 'GET', path: '/management/befragungen/:id/auswertung', handler: 'qdesigner.auswertung', config: offen },
     { method: 'POST', path: '/management/befragungen/:id/beenden', handler: 'qdesigner.beenden', config: offen },
+    // QAnalyzer: Vektorraum der Befragung (Kamata, Freigabe #analyse)
+    { method: 'GET', path: '/management/befragungen/:id/vektorraum', handler: 'qdesigner.vektorraum', config: offen },
+    { method: 'POST', path: '/management/befragungen/:id/vektorraum', handler: 'qdesigner.vektorraum', config: offen },
+    { method: 'GET', path: '/management/befragungen/:id/vektorraum/:raum', handler: 'qdesigner.vektorraum', config: offen },
+    { method: 'DELETE', path: '/management/befragungen/:id/vektorraum/:raum', handler: 'qdesigner.vektorraum', config: offen },
   ],
 };

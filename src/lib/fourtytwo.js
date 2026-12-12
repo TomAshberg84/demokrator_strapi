@@ -117,4 +117,46 @@ async function auswertung(slug) {
   return kamata('GET', `/${encodeURIComponent(slug)}/auswertung`);
 }
 
-module.exports = { middleware, abgleichen, einstellungen, anzahlen, auswertung };
+// ---------- Vektorraum (QAnalyzer) ----------
+// Eigener Schlüssel KAMATA_ANALYSE_KEY mit Freigabe „fourtytwo:demokrator#analyse“: liest zerlegte Aussagen mit Zitaten,
+// aber keine Einzelantworten, keinen Ton, keine Stimm-IDs. Der allgemeine KAMATA_KEY bleibt ohne Inhaltszugriff.
+
+class KamataFehler extends Error {
+  constructor(status, detail) {
+    super(`kamata ${status}: ${detail}`);
+    this.status = status;
+    this.detail = detail;
+  }
+}
+
+function analyseBereit() {
+  return !!((process.env.KAMATA_URL || '') && process.env.KAMATA_ANALYSE_KEY);
+}
+
+async function analyse(methode, slug, pfad = '') {
+  const url = (process.env.KAMATA_URL || '').replace(/\/$/, '');
+  const res = await fetch(`${url}/v1/fourtytwo/befragung/verwaltung/${encodeURIComponent(slug)}/vektorraum${pfad}`, {
+    method: methode,
+    headers: { 'x-api-key': process.env.KAMATA_ANALYSE_KEY },
+    signal: AbortSignal.timeout(60000),
+  });
+  if (!res.ok) {
+    let detail = '';
+    try {
+      detail = (await res.json()).detail || '';
+    } catch {
+      detail = '';
+    }
+    throw new KamataFehler(res.status, String(detail || res.statusText).slice(0, 200));
+  }
+  return res.json();
+}
+
+const vektorraum = {
+  liste: (slug) => analyse('GET', slug),
+  rechnen: (slug) => analyse('POST', slug),
+  inhalt: (slug, raum) => analyse('GET', slug, `/${encodeURIComponent(raum)}`),
+  loeschen: (slug, raum) => analyse('DELETE', slug, `/${encodeURIComponent(raum)}`),
+};
+
+module.exports = { middleware, abgleichen, einstellungen, anzahlen, auswertung, analyseBereit, vektorraum, KamataFehler };
