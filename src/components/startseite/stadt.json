@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_startseite_staedte",
+  "info": { "displayName": "Stadt", "description": "Stadt in der Browser-Vorschau „Ihre Stadt hört zu“. Die Adresse ist nur ein Beispiel." },
+  "options": {},
+  "attributes": {
+    "name": { "type": "string", "required": true },
+    "adresse": { "type": "string", "required": true, "regex": "^[a-z0-9-]+$" }
+  }
+}

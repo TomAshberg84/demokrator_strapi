@@ -3,10 +3,10 @@
 const { voices, surveys, articles } = require('../data/seed.json');
 const { importMembers } = require('./lib/members-import');
 
-const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member', 'legal'];
+const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member', 'legal', 'startseite'];
 
 /** Single Types haben nur „find“ */
-const NUR_FIND = new Set(['legal']);
+const NUR_FIND = new Set(['legal', 'startseite']);
 
 async function setPublicReadPermissions() {
   const role = await strapi
@@ -63,6 +63,49 @@ async function rechtlichesAnlegen() {
 }
 
 /**
+ * Einmalig: Die Elemente oben auf der Datenschutzseite (Titel, Prinzipien, Versprechen) kamen bisher
+ * aus dem Website-Code. Bestehendes „Rechtliches“ bekommt sie mit den bisherigen Texten – nur leere
+ * Felder. Ein offener, unveröffentlichter Entwurf wird nicht mitveröffentlicht.
+ */
+async function datenschutzSeiteNachtragen() {
+  const uid = 'api::legal.legal';
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = 'fill:datenschutz-seite';
+  if (await store.get({ key: flag })) return;
+  const entwurf = await strapi.documents(uid).findFirst({ status: 'draft', populate: ['datenschutzPrinzipien'] });
+  if (!entwurf) return;
+  const vorgabe = require('../data/datenschutz-seite.json');
+  const data = {};
+  for (const [k, v] of Object.entries(vorgabe)) {
+    const da = entwurf[k];
+    if (da == null || da === '' || (Array.isArray(da) && !da.length)) data[k] = v;
+  }
+  if (Object.keys(data).length) {
+    const live = await strapi.documents(uid).findFirst({ status: 'published' });
+    const offenerEntwurf = live && new Date(entwurf.updatedAt) > new Date(live.updatedAt);
+    await strapi.documents(uid).update({ documentId: entwurf.documentId, data });
+    if (live && !offenerEntwurf) await strapi.documents(uid).publish({ documentId: entwurf.documentId });
+    strapi.log.info(
+      `Rechtliches: Datenschutzseite ergänzt (${Object.keys(data).join(', ')})${offenerEntwurf ? ' – nur im Entwurf, bitte veröffentlichen' : ''}`,
+    );
+  }
+  await store.set({ key: flag, value: true });
+}
+
+/** Startseite einmalig mit den bisherigen Texten anlegen; danach gilt nur, was in Strapi steht. */
+async function startseiteAnlegen() {
+  const uid = 'api::startseite.startseite';
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = 'seeded:startseite';
+  if (await store.get({ key: flag })) return;
+  if (!(await strapi.documents(uid).findFirst({ status: 'draft' }))) {
+    await strapi.documents(uid).create({ data: require('../data/startseite.json'), status: 'published' });
+    strapi.log.info('Startseite angelegt');
+  }
+  await store.set({ key: flag, value: true });
+}
+
+/**
  * Einmalige Korrektur: Die Masterfrage wurde mit dem Pfad 'politik-zufriedenheit' angelegt,
  * den das Befragungs-Backend nicht kennt (500 – die Befragung startete nicht). Bekannt ist
  * 'demokrator'. Läuft nur einmal, damit ein später bewusst gesetzter Pfad bleibt.
@@ -113,6 +156,8 @@ module.exports = async () => {
   await teilnahmenNachtragen();
   await superAdmin();
   await rechtlichesAnlegen().catch((e) => strapi.log.error(`Rechtliches nicht angelegt: ${e.message}`));
+  await datenschutzSeiteNachtragen().catch((e) => strapi.log.error(`Datenschutzseite nicht ergänzt: ${e.message}`));
+  await startseiteAnlegen().catch((e) => strapi.log.error(`Startseite nicht angelegt: ${e.message}`));
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),

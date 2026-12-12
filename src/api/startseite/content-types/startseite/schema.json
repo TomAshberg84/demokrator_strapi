@@ -1,0 +1,136 @@
+{
+  "kind": "singleType",
+  "collectionName": "startseite",
+  "info": {
+    "singularName": "startseite",
+    "pluralName": "startseiten",
+    "displayName": "Startseite",
+    "description": "Texte der Startseite und des Seitenfußes. Schreibweise in Überschriften: neue Zeile = Zeilenumbruch, *Wort* = hervorgehoben (Serifenschrift). Themen und Merkmale: eins pro Zeile. Platzhalter: {anzahl} (Zahl der Stimmen), {stadt}. Leere Felder zeigen den eingebauten Text. Nach dem Veröffentlichen geht die Website mit dem nächsten Build live."
+  },
+  "options": {
+    "draftAndPublish": true
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "preloader": {
+      "type": "string"
+    },
+    "heroLabel": {
+      "type": "string"
+    },
+    "heroTitel": {
+      "type": "text"
+    },
+    "heroEinleitung": {
+      "type": "text"
+    },
+    "heroButton": {
+      "type": "string"
+    },
+    "heroButtonZweit": {
+      "type": "string"
+    },
+    "themen": {
+      "type": "text"
+    },
+    "stimmenLabel": {
+      "type": "string"
+    },
+    "stimmenUhr": {
+      "type": "string"
+    },
+    "stimmenTitel": {
+      "type": "text"
+    },
+    "stimmenText": {
+      "type": "text"
+    },
+    "stimmenSchluss": {
+      "type": "string"
+    },
+    "stimmenButton": {
+      "type": "string"
+    },
+    "stimmenBeispiel": {
+      "type": "string"
+    },
+    "stimmenEcht": {
+      "type": "string"
+    },
+    "stimmenScrollen": {
+      "type": "string"
+    },
+    "ideeLabel": {
+      "type": "string"
+    },
+    "ideeTitel": {
+      "type": "text"
+    },
+    "ideeText": {
+      "type": "text"
+    },
+    "schritteLabel": {
+      "type": "string"
+    },
+    "schritteTitel": {
+      "type": "text"
+    },
+    "schritte": {
+      "type": "component",
+      "repeatable": true,
+      "component": "startseite.schritt"
+    },
+    "merkmale": {
+      "type": "text"
+    },
+    "staedteLabel": {
+      "type": "string"
+    },
+    "staedteTitel": {
+      "type": "text"
+    },
+    "staedteText": {
+      "type": "text"
+    },
+    "staedteButton": {
+      "type": "string"
+    },
+    "staedteBeispielLabel": {
+      "type": "string"
+    },
+    "staedteBeispielTitel": {
+      "type": "string"
+    },
+    "staedte": {
+      "type": "component",
+      "repeatable": true,
+      "component": "startseite.stadt"
+    },
+    "beispielwerte": {
+      "type": "component",
+      "repeatable": true,
+      "component": "startseite.beispielwert"
+    },
+    "schlussLabel": {
+      "type": "string"
+    },
+    "schlussTitel": {
+      "type": "text"
+    },
+    "schlussText": {
+      "type": "text"
+    },
+    "schlussClaim": {
+      "type": "string"
+    },
+    "instagram": {
+      "type": "string"
+    },
+    "youtube": {
+      "type": "string"
+    },
+    "presseEmail": {
+      "type": "email"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "collectionName": "components_startseite_schritte",
+  "info": { "displayName": "Schritt", "description": "Ein Schritt in „So einfach geht Zuhören“." },
+  "options": {},
+  "attributes": {
+    "nummer": { "type": "string", "required": true },
+    "titel": { "type": "string", "required": true },
+    "text": { "type": "text", "required": true }
+  }
+}

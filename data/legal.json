@@ -675,5 +675,41 @@
     }
    ]
   }
- ]
+ ],
+ "datenschutzLabel": "Privacy by design · Human authenticity",
+ "datenschutzTitel": "Uns interessiert, was die Gesellschaft denkt.\n*Nicht, wer was denkt.*",
+ "datenschutzEinleitung": "Wir erfassen Anliegen, keine Persönlichkeitsprofile. Wir schützen echte menschliche Meinungsbildung – und die Privatsphäre aller, die mitmachen.",
+ "datenschutzPrinzipien": [
+  {
+   "titel": "Minimal Data",
+   "text": "So viele Daten wie nötig, so wenige wie möglich.",
+   "symbol": "datenbank"
+  },
+  {
+   "titel": "Identity Separation",
+   "text": "Keine Verknüpfung einzelner Meinungen mit Angaben, die eine Person erkennbar machen.",
+   "symbol": "trennung"
+  },
+  {
+   "titel": "Human Authenticity",
+   "text": "Menschliche Teilnahme prüfen, ohne die persönliche Identität festzustellen.",
+   "symbol": "schild"
+  },
+  {
+   "titel": "Intention Tracking",
+   "text": "Was gemeint ist, inhaltlich erkennen und gleiche Anliegen zusammenführen.",
+   "symbol": "netz"
+  },
+  {
+   "titel": "Neural Validation",
+   "text": "Ein zweites neuronales Netz prüft, ob die Zuordnungen plausibel sind.",
+   "symbol": "haken"
+  },
+  {
+   "titel": "Anonymous Vector Plotting",
+   "text": "Meinungsbilder der Gesellschaft statt Rückschlüsse auf Einzelne.",
+   "symbol": "diagramm"
+  }
+ ],
+ "datenschutzVersprechen": "Minimal Data.\nHuman Authenticity.\n*Maximum Privacy.*"
 }

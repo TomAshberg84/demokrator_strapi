@@ -5,7 +5,7 @@
     "singularName": "legal",
     "pluralName": "legals",
     "displayName": "Rechtliches",
-    "description": "Rechtstexte der Website: Einwilligungen unter der Aufnahme, Datenschutzerklärung, Impressum. Änderungen gehen nach dem Veröffentlichen mit dem nächsten Website-Build live."
+    "description": "Rechtstexte der Website: Einwilligungen unter der Aufnahme, Datenschutzerklärung, Impressum. Änderungen gehen nach dem Veröffentlichen mit dem nächsten Website-Build live. Datenschutzseite oben: Titel und Versprechen – neue Zeile = Zeilenumbruch, *Text* = hervorgehoben."
   },
   "options": {
     "draftAndPublish": true
@@ -27,6 +27,23 @@
     "datenschutzFreigegeben": {
       "type": "boolean",
       "default": false
+    },
+    "datenschutzLabel": {
+      "type": "string"
+    },
+    "datenschutzTitel": {
+      "type": "text"
+    },
+    "datenschutzEinleitung": {
+      "type": "text"
+    },
+    "datenschutzPrinzipien": {
+      "type": "component",
+      "repeatable": true,
+      "component": "legal.prinzip"
+    },
+    "datenschutzVersprechen": {
+      "type": "text"
     },
     "datenschutz": {
       "type": "component",

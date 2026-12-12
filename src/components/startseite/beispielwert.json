@@ -1,0 +1,9 @@
+{
+  "collectionName": "components_startseite_beispielwerte",
+  "info": { "displayName": "Beispielwert", "description": "Balken in der Vorschau. Als Beispiel gekennzeichnet – keine echten Ergebnisse." },
+  "options": {},
+  "attributes": {
+    "thema": { "type": "string", "required": true },
+    "prozent": { "type": "integer", "required": true, "min": 0, "max": 100 }
+  }
+}
