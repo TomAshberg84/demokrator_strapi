@@ -4,7 +4,9 @@
  * POST /api/statistik  (öffentlich, per sendBeacon/fetch keepalive; Text-Body mit JSON)
  *   { a: 's', p: '/pfad', r: 'referrer', q: 'utm_source', w: 1280, s: 'seitenkennung' }  Seitenaufruf
  *   { a: 'h', s: 'seitenkennung' }                                                         noch da (alle 30 s, solange sichtbar)
- *   { a: 'b', p: '/pfad', s: 'kennung' }                                                   Befragung abgeschickt
+ *   { a: 'o', p: '/pfad', s: 'kennung', f: 'slug' }                                        Befragungsfenster geöffnet
+ *   { a: 'b', p: '/pfad', s: 'kennung', f: 'slug' }                                        Befragung abgeschickt
+ * f (Slug der Befragung) ist optional; auf /poll/<slug>/… ergibt er sich aus dem Pfad.
  * Antwortet immer 204 – auch bei Bots oder ungültigen Daten. Kopfzeile X-Statistik nennt nur den Grund
  * (ok, bot, herkunft, bremse, daten, fehler) – zur Fehlersuche, ohne Daten preiszugeben.
  */
@@ -35,6 +37,13 @@ const host = (u) => {
   }
 };
 const text = (s, n) => (typeof s === 'string' ? s.slice(0, n) : '');
+const SLUG = /^[a-z0-9][a-z0-9-]{0,79}$/;
+/** Slug der Befragung: aus der Meldung (f) oder aus /poll/<slug>/… */
+function befragungVon(pfad, f) {
+  if (typeof f === 'string' && SLUG.test(f)) return f;
+  const m = /^\/poll\/([a-z0-9][a-z0-9-]{0,79})(\/|$)/.exec(pfad);
+  return m ? m[1] : null;
+}
 
 module.exports = {
   async hit(ctx) {
@@ -82,9 +91,11 @@ async function zaehlen(ctx) {
     if (jetzt - Number(e.start) < 30 * 60 * 1000) await db.update({ where: { id: e.id }, data: { zuletzt: jetzt } });
     return 'ok';
   }
-  if (b.a !== 's' && b.a !== 'b') return 'daten';
+  if (b.a !== 's' && b.a !== 'b' && b.a !== 'o') return 'daten';
 
   const pfad = (text(b.p, 300).split(/[?#]/)[0] || '/').replace(/(.)\/$/, '$1');
+  const befragung = befragungVon(pfad, b.f);
+  if (b.a === 'o' && !befragung) return 'daten';
   const ref = host(text(b.r, 500));
   const utm = text(b.q, 60)
     .toLowerCase()
@@ -93,7 +104,8 @@ async function zaehlen(ctx) {
   const o = await ort(ip);
   await db.create({
     data: {
-      art: b.a === 'b' ? 'befragung' : 'seite',
+      art: b.a === 'b' ? 'befragung' : b.a === 'o' ? 'geoeffnet' : 'seite',
+      befragung,
       tag: tagVon(jetzt),
       start: jetzt,
       zuletzt: jetzt,

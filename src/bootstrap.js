@@ -3,6 +3,7 @@
 const { voices, surveys, articles } = require('../data/seed.json');
 const { importMembers } = require('./lib/members-import');
 const { pruefen: mailPruefen } = require('./lib/mail');
+const { befragungNachtragen } = require('./lib/auswertung');
 
 const PUBLIC_READ = ['voice', 'survey', 'municipality', 'article', 'member', 'legal', 'startseite'];
 
@@ -161,6 +162,7 @@ module.exports = async () => {
   await rechtlichesAnlegen().catch((e) => strapi.log.error(`Rechtliches nicht angelegt: ${e.message}`));
   await datenschutzSeiteNachtragen().catch((e) => strapi.log.error(`Datenschutzseite nicht ergänzt: ${e.message}`));
   await startseiteAnlegen().catch((e) => strapi.log.error(`Startseite nicht angelegt: ${e.message}`));
+  await befragungNachtragen().catch((e) => strapi.log.error(`Besuche nicht zugeordnet: ${e.message}`));
 
   const created = {
     voices: await seedOnce('api::voice.voice', voices, (v) => ({ time: v.time, quote: v.quote })),

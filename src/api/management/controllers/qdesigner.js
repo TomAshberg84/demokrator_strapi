@@ -8,6 +8,7 @@
 
 const { benutzer } = require('./management');
 const fourtytwo = require('../../../lib/fourtytwo');
+const { befragungsKennzahlen } = require('../../../lib/auswertung');
 
 const UID = 'api::survey.survey';
 const NICHT = 'Sie sind nicht authentifiziert.';
@@ -89,10 +90,11 @@ async function freierSlug(titel) {
 
 /** → { befragungen, anzahlenFolgen }: anzahlenFolgen = Kamata hat (noch) nicht geantwortet, Zahlen kommen beim nächsten Laden */
 async function liste() {
-  const [entwuerfe, veroeffentlicht, { werte: anzahl, frisch }] = await Promise.all([
+  const [entwuerfe, veroeffentlicht, { werte: anzahl, frisch }, kennzahlen] = await Promise.all([
     strapi.documents(UID).findMany({ status: 'draft', fields: FELDER, sort: 'createdAt:desc', limit: 500 }),
     strapi.documents(UID).findMany({ status: 'published', fields: ['slug'], limit: 500 }),
     fourtytwo.anzahlen(),
+    befragungsKennzahlen(),
   ]);
   const live = new Set(veroeffentlicht.map((s) => s.documentId));
   const befragungen = entwuerfe.map((s) => ({
@@ -100,6 +102,8 @@ async function liste() {
     ...Object.fromEntries(FELDER.map((k) => [k, s[k] ?? null])),
     veroeffentlicht: live.has(s.documentId),
     antworten: anzahl[s.slug] ?? null,
+    // Besuche, geöffnete Fenster, abgeschickte Antworten und Quote aus der Besucherstatistik
+    kennzahlen: kennzahlen[s.slug] ?? null,
   }));
   return { befragungen, anzahlenFolgen: !frisch };
 }

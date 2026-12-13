@@ -185,4 +185,60 @@ async function konten(z, r, jetzt) {
   return { gesamt, unbestaetigt: offen, neu, newsletter, aktiv: { tag: aktiv1, woche: aktiv7, monat: aktiv30, zeitraum: imZeitraum } };
 }
 
-module.exports = { analytics };
+/**
+ * Kennzahlen je Befragung aus der Besucherstatistik (ohne Cookies, Besucher = Tages-Kennzeichen).
+ * besuche: verschiedene Besucher je Tag auf der Befragungsseite (/poll/<slug>) oder mit geöffnetem Befragungsfenster
+ * gestartet: davon mit geöffnetem Befragungsfenster · abgeschickt: abgeschickte Antworten (gezählt auf der Website)
+ * quote: abgeschickt / besuche · seit: erster gezählter Tag
+ * → { [slug]: { besuche, gestartet, abgeschickt, quote, seit } }
+ */
+async function befragungsKennzahlen() {
+  const zeilen = await strapi.db.query('api::besuch.besuch').findMany({
+    where: { befragung: { $notNull: true } },
+    select: ['befragung', 'art', 'tag', 'besucher'],
+  });
+  const je = new Map();
+  for (const z of zeilen) {
+    let k = je.get(z.befragung);
+    if (!k) je.set(z.befragung, (k = { besuche: new Set(), gestartet: new Set(), abgeschickt: 0, seit: z.tag }));
+    const wer = `${z.tag}|${z.besucher}`;
+    if (z.art === 'befragung') k.abgeschickt++;
+    else {
+      k.besuche.add(wer);
+      if (z.art === 'geoeffnet') k.gestartet.add(wer);
+    }
+    if (z.tag < k.seit) k.seit = z.tag;
+  }
+  return Object.fromEntries(
+    [...je].map(([slug, k]) => [
+      slug,
+      {
+        besuche: k.besuche.size,
+        gestartet: k.gestartet.size,
+        abgeschickt: k.abgeschickt,
+        quote: k.besuche.size ? Math.min(1, k.abgeschickt / k.besuche.size) : null,
+        seit: k.seit,
+      },
+    ]),
+  );
+}
+
+/** Einmalig: ältere Besuche auf /poll/<slug>/… der Befragung zuordnen */
+async function befragungNachtragen() {
+  const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+  const flag = 'fill:besuch-befragung';
+  if (await store.get({ key: flag })) return;
+  const db = strapi.db.query('api::besuch.besuch');
+  const alt = await db.findMany({ where: { pfad: { $startsWith: '/poll/' }, befragung: { $null: true } }, select: ['id', 'pfad'] });
+  let n = 0;
+  for (const z of alt) {
+    const m = /^\/poll\/([a-z0-9][a-z0-9-]{0,79})(\/|$)/.exec(z.pfad || '');
+    if (!m) continue;
+    await db.update({ where: { id: z.id }, data: { befragung: m[1] } });
+    n++;
+  }
+  if (n) strapi.log.info(`[statistik] ${n} ältere Besuche einer Befragung zugeordnet`);
+  await store.set({ key: flag, value: true });
+}
+
+module.exports = { analytics, befragungsKennzahlen, befragungNachtragen };
