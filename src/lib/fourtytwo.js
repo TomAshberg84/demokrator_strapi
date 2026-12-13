@@ -23,12 +23,12 @@ function basis() {
   return url && process.env.KAMATA_KEY ? `${url}/v1/fourtytwo/befragung/verwaltung` : null;
 }
 
-async function kamata(methode, pfad, daten) {
+async function kamata(methode, pfad, daten, wartezeit = 15000) {
   const res = await fetch(`${basis()}${pfad}`, {
     method: methode,
     headers: { 'x-api-key': process.env.KAMATA_KEY, 'content-type': 'application/json' },
     body: daten ? JSON.stringify(daten) : undefined,
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(wartezeit),
   });
   if (!res.ok) throw new Error(`${methode} ${pfad}: ${res.status} ${(await res.text()).slice(0, 200)}`);
   return res.json();
@@ -100,15 +100,32 @@ function middleware(strapi) {
   };
 }
 
-/** Anzahl der Antworten je Befragung (Slug → Zahl) aus fourtytwo; leer, wenn Kamata nicht erreichbar ist. */
-async function anzahlen() {
-  if (!basis()) return {};
-  try {
-    const { befragungen } = await kamata('GET', '');
-    return Object.fromEntries(befragungen.map((b) => [b.slug, b.antworten ?? null]));
-  } catch {
-    return {};
+// Kamata schläft ohne Last ein (Container App skaliert auf null) und braucht dann bis zu ~45 s.
+// Die Befragungsliste wartet deshalb höchstens kurz und nimmt sonst die zuletzt bekannten Zahlen;
+// die Abfrage läuft im Hintergrund weiter und füllt den Zwischenspeicher für den nächsten Aufruf.
+let anzahlCache = null;
+let anzahlZeit = 0;
+let anzahlLauf = null;
+
+/**
+ * Anzahl der Antworten je Befragung (Slug → Zahl) aus fourtytwo.
+ * → { werte, frisch }: frisch = false, wenn Kamata nicht rechtzeitig geantwortet hat (werte dann aus dem Zwischenspeicher oder leer).
+ */
+async function anzahlen(hoechstens = 2500) {
+  if (!basis()) return { werte: {}, frisch: true };
+  if (!anzahlLauf) {
+    anzahlLauf = kamata('GET', '', undefined, 90000)
+      .then(({ befragungen }) => {
+        anzahlZeit = Date.now();
+        return (anzahlCache = Object.fromEntries(befragungen.map((b) => [b.slug, b.antworten ?? null])));
+      })
+      .catch(() => null)
+      .finally(() => (anzahlLauf = null));
   }
+  const werte = await Promise.race([anzahlLauf, new Promise((r) => setTimeout(() => r(undefined), hoechstens))]);
+  if (werte) return { werte, frisch: true };
+  // Zahlen von vor höchstens einer Minute gelten als aktuell genug
+  return { werte: anzahlCache || {}, frisch: !!anzahlCache && Date.now() - anzahlZeit < 60000 };
 }
 
 /** Kennzahlen einer Befragung aus fourtytwo (Anzahl, Wörter, Dauer, Stimmlage als Summe, Verlauf). */

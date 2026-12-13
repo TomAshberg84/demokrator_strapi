@@ -87,25 +87,27 @@ async function freierSlug(titel) {
   return `${basis}-${Date.now().toString(36)}`;
 }
 
+/** → { befragungen, anzahlenFolgen }: anzahlenFolgen = Kamata hat (noch) nicht geantwortet, Zahlen kommen beim nächsten Laden */
 async function liste() {
-  const [entwuerfe, veroeffentlicht, anzahl] = await Promise.all([
+  const [entwuerfe, veroeffentlicht, { werte: anzahl, frisch }] = await Promise.all([
     strapi.documents(UID).findMany({ status: 'draft', fields: FELDER, sort: 'createdAt:desc', limit: 500 }),
     strapi.documents(UID).findMany({ status: 'published', fields: ['slug'], limit: 500 }),
     fourtytwo.anzahlen(),
   ]);
   const live = new Set(veroeffentlicht.map((s) => s.documentId));
-  return entwuerfe.map((s) => ({
+  const befragungen = entwuerfe.map((s) => ({
     id: s.documentId,
     ...Object.fromEntries(FELDER.map((k) => [k, s[k] ?? null])),
     veroeffentlicht: live.has(s.documentId),
     antworten: anzahl[s.slug] ?? null,
   }));
+  return { befragungen, anzahlenFolgen: !frisch };
 }
 
 module.exports = {
   async liste(ctx) {
     if (!(await superadmin(ctx))) return;
-    ctx.body = { befragungen: await liste() };
+    ctx.body = await liste();
   },
 
   async anlegen(ctx) {
@@ -117,7 +119,7 @@ module.exports = {
       status: 'published',
     });
     ctx.status = 201;
-    ctx.body = { befragung: (await liste()).find((s) => s.id === doc.documentId) };
+    ctx.body = { befragung: (await liste()).befragungen.find((s) => s.id === doc.documentId) };
   },
 
   async aendern(ctx) {
@@ -129,7 +131,7 @@ module.exports = {
     if (fehler) return ctx.badRequest(fehler);
     await strapi.documents(UID).update({ documentId: id, data: daten });
     await strapi.documents(UID).publish({ documentId: id });
-    ctx.body = { befragung: (await liste()).find((s) => s.id === id) };
+    ctx.body = { befragung: (await liste()).befragungen.find((s) => s.id === id) };
   },
 
   /** Kennzahlen aus fourtytwo; ohne Antworten bzw. ohne Verbindung: leer mit Hinweis. */
@@ -267,6 +269,6 @@ module.exports = {
     const startsAt = da.startsAt && new Date(da.startsAt) > jetzt ? jetzt.toISOString() : da.startsAt;
     await strapi.documents(UID).update({ documentId: id, data: { endsAt: jetzt.toISOString(), startsAt } });
     await strapi.documents(UID).publish({ documentId: id });
-    ctx.body = { befragung: (await liste()).find((s) => s.id === id) };
+    ctx.body = { befragung: (await liste()).befragungen.find((s) => s.id === id) };
   },
 };
