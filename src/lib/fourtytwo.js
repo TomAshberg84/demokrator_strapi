@@ -59,22 +59,45 @@ async function abgleichen(strapi) {
   }
   laeuft = true;
   try {
-    const veroeffentlicht = await strapi.documents(UID).findMany({
-      status: 'published',
-      populate: { municipality: { fields: ['slug'] } },
-      limit: 500,
-    });
+    // Seitenweise lesen: mit den Abgeordnetenbefragungen sind es über 600
+    const veroeffentlicht = [];
+    for (let start = 0; ; start += 500) {
+      const seite = await strapi.documents(UID).findMany({
+        status: 'published',
+        populate: { municipality: { fields: ['slug'] } },
+        start,
+        limit: 500,
+      });
+      veroeffentlicht.push(...seite);
+      if (seite.length < 500) break;
+    }
+    // Nur Geändertes senden (Fingerabdruck je Slug), sonst gingen bei jeder Änderung alle Befragungen an Kamata.
+    // Was Kamata nicht (mehr) kennt, wird immer gesendet.
+    const store = strapi.store({ type: 'plugin', name: 'demokrator' });
+    const gesendet = (await store.get({ key: 'fourtytwo:gesendet' })) || {};
+    const { befragungen } = await kamata('GET', '', undefined, 90000);
+    const dort = new Map(befragungen.map((b) => [b.slug, b]));
     const slugs = new Set();
+    let geschickt = 0;
     for (const s of veroeffentlicht) {
       slugs.add(s.slug);
-      await kamata('PUT', `/${encodeURIComponent(s.slug)}`, einstellungen(s));
+      const daten = einstellungen(s);
+      const abdruck = JSON.stringify(daten);
+      if (gesendet[s.slug] === abdruck && dort.has(s.slug)) continue;
+      await kamata('PUT', `/${encodeURIComponent(s.slug)}`, daten);
+      gesendet[s.slug] = abdruck;
+      geschickt++;
     }
     // Alles in fourtytwo, was in Strapi nicht (mehr) veröffentlicht ist, abschalten
-    const { befragungen } = await kamata('GET', '');
     for (const b of befragungen) {
-      if (!slugs.has(b.slug) && b.aktiv) await kamata('PUT', `/${encodeURIComponent(b.slug)}`, { aktiv: false });
+      if (!slugs.has(b.slug) && b.aktiv) {
+        await kamata('PUT', `/${encodeURIComponent(b.slug)}`, { aktiv: false });
+        geschickt++;
+      }
+      if (!slugs.has(b.slug)) delete gesendet[b.slug];
     }
-    strapi.log.info(`[fourtytwo] ${slugs.size} Befragungen abgeglichen`);
+    await store.set({ key: 'fourtytwo:gesendet', value: gesendet });
+    strapi.log.info(`[fourtytwo] ${slugs.size} Befragungen abgeglichen, ${geschickt} gesendet`);
   } catch (e) {
     strapi.log.warn(`[fourtytwo] Abgleich fehlgeschlagen: ${e.message}`);
   } finally {

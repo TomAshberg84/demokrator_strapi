@@ -3,6 +3,7 @@
 const bootstrap = require('./bootstrap');
 const rebuild = require('./lib/rebuild');
 const fourtytwo = require('./lib/fourtytwo');
+const abgeordnete = require('./lib/abgeordneten-befragungen');
 
 module.exports = {
   register({ strapi }) {
@@ -33,11 +34,16 @@ module.exports = {
 
     // Befragungen mit fourtytwo (Sprachdienst in Kamata) abgleichen
     strapi.documents.use(fourtytwo.middleware(strapi));
+
+    // Abgeordnetenbefragungen nachziehen, wenn sich Abgeordnete ändern
+    strapi.documents.use(abgeordnete.middleware(strapi));
   },
 
   async bootstrap(ctx) {
     await bootstrap(ctx);
     // Beim Start einmal abgleichen (im Hintergrund, blockiert den Start nicht)
     setTimeout(() => fourtytwo.abgleichen(ctx.strapi), 5000);
+    // Eine Befragung je Abgeordnetem anlegen bzw. abgleichen (im Hintergrund)
+    setTimeout(() => abgeordnete.beimStart(ctx.strapi).catch((e) => ctx.strapi.log.error(`[abgeordnete] ${e.message}`)), 8000);
   },
 };

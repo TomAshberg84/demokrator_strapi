@@ -27,10 +27,13 @@ const PARTEI_KURZ = [
   [/südschleswigscher wählerverband/i, 'SSW'],
   [/freie demokratische partei/i, 'FDP'],
 ];
+// Wikidata P21 (Geschlecht): für die Anrede in der Abgeordnetenbefragung („seiner“/„ihrer“ Politik)
+const GESCHLECHT = { Q6581072: 'weiblich', Q1052281: 'weiblich', Q6581097: 'maennlich', Q2449503: 'maennlich' };
+
 const FRAKTION = { CDU: 'CDU/CSU', CSU: 'CDU/CSU', AfD: 'AfD', SPD: 'SPD', Grüne: 'Grüne', 'Die Linke': 'Die Linke' };
 
 const IMPORT_FIELDS = [
-  'name', 'lastName', 'party', 'faction', 'constituency', 'electoralPeriod', 'active',
+  'name', 'lastName', 'geschlecht', 'party', 'faction', 'constituency', 'electoralPeriod', 'active',
   'photoUrl', 'photoAuthor', 'photoLicense', 'photoLicenseUrl', 'photoSource',
 ];
 
@@ -54,12 +57,13 @@ async function json(url, headers = {}) {
 
 async function wikidata() {
   const query = `
-SELECT ?p ?pLabel ?family ?partyLabel ?partyEnd ?img ?end ?district WHERE {
+SELECT ?p ?pLabel ?family ?partyLabel ?partyEnd ?img ?end ?district ?sex WHERE {
   ?p p:P39 ?st . ?st ps:P39 wd:Q1939555 ; pq:P2937 wd:${TERM} .
   OPTIONAL { ?st pq:P582 ?end }
   OPTIONAL { ?st pq:P768 ?d . ?d rdfs:label ?district . FILTER(LANG(?district) = "de") }
   OPTIONAL { ?p p:P102 ?ps . ?ps ps:P102 ?party . OPTIONAL { ?ps pq:P582 ?partyEnd } }
   OPTIONAL { ?p wdt:P18 ?img }
+  OPTIONAL { ?p wdt:P21 ?sex }
   OPTIONAL { ?p wdt:P734 ?f . ?f rdfs:label ?family . FILTER(LANG(?family) = "de") }
   SERVICE wikibase:label { bd:serviceParam wikibase:language "de". }
 }`;
@@ -71,7 +75,7 @@ SELECT ?p ?pLabel ?family ?partyLabel ?partyEnd ?img ?end ?district WHERE {
   for (const b of data.results.bindings) {
     const qid = b.p.value.split('/').pop();
     if (!map.has(qid)) {
-      map.set(qid, { qid, name: b.pLabel.value, nachname: null, parteien: new Set(), bild: null, ende: false, wk: null });
+      map.set(qid, { qid, name: b.pLabel.value, nachname: null, parteien: new Set(), bild: null, ende: false, wk: null, geschlecht: null });
     }
     const p = map.get(qid);
     if (b.family) p.nachname = p.nachname || b.family.value;
@@ -79,6 +83,7 @@ SELECT ?p ?pLabel ?family ?partyLabel ?partyEnd ?img ?end ?district WHERE {
     if (b.img) p.bild = p.bild || decodeURIComponent(b.img.value.split('/Special:FilePath/').pop());
     if (b.end) p.ende = true;
     if (b.district) p.wk = p.wk || b.district.value;
+    if (b.sex) p.geschlecht = p.geschlecht || GESCHLECHT[b.sex.value.split('/').pop()] || 'divers';
   }
 
   return [...map.values()]
@@ -94,6 +99,7 @@ SELECT ?p ?pLabel ?family ?partyLabel ?partyEnd ?img ?end ?district WHERE {
         fraktion: FRAKTION[partei] || 'Fraktionslos',
         wahlkreis: p.wk ? p.wk.replace(/^Bundestagswahlkreis /, '') : null,
         bild: p.bild,
+        geschlecht: p.geschlecht,
       };
     });
 }
@@ -156,6 +162,7 @@ async function importMembers(strapi) {
         party: p.partei,
         faction: p.fraktion,
         constituency: p.wahlkreis,
+        geschlecht: p.geschlecht,
         electoralPeriod: WAHLPERIODE,
         active: true,
         ...(foto || (fotos.size ? { photoUrl: null, photoAuthor: null, photoLicense: null, photoLicenseUrl: null, photoSource: null } : {})),

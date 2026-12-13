@@ -13,7 +13,7 @@ const { befragungsKennzahlen } = require('../../../lib/auswertung');
 const UID = 'api::survey.survey';
 const NICHT = 'Sie sind nicht authentifiziert.';
 
-const FELDER = ['title', 'slug', 'question', 'description', 'startsAt', 'endsAt', 'maxAnswers', 'testbefragung', 'isMaster', 'fourtytwo', 'recordingSeconds', 'createdAt', 'updatedAt'];
+const FELDER = ['title', 'slug', 'question', 'description', 'startsAt', 'endsAt', 'maxAnswers', 'testbefragung', 'isMaster', 'fourtytwo', 'recordingSeconds', 'kategorie', 'createdAt', 'updatedAt'];
 
 async function superadmin(ctx) {
   const u = await benutzer(ctx);
@@ -91,8 +91,14 @@ async function freierSlug(titel) {
 /** → { befragungen, anzahlenFolgen }: anzahlenFolgen = Kamata hat (noch) nicht geantwortet, Zahlen kommen beim nächsten Laden */
 async function liste() {
   const [entwuerfe, veroeffentlicht, { werte: anzahl, frisch }, kennzahlen] = await Promise.all([
-    strapi.documents(UID).findMany({ status: 'draft', fields: FELDER, sort: 'createdAt:desc', limit: 500 }),
-    strapi.documents(UID).findMany({ status: 'published', fields: ['slug'], limit: 500 }),
+    strapi.documents(UID).findMany({
+      status: 'draft',
+      fields: FELDER,
+      populate: { abgeordneter: { fields: ['name', 'slug', 'party', 'faction', 'active', 'hidden'] } },
+      sort: 'createdAt:desc',
+      limit: 5000,
+    }),
+    strapi.documents(UID).findMany({ status: 'published', fields: ['slug'], limit: 5000 }),
     fourtytwo.anzahlen(),
     befragungsKennzahlen(),
   ]);
@@ -100,6 +106,10 @@ async function liste() {
   const befragungen = entwuerfe.map((s) => ({
     id: s.documentId,
     ...Object.fromEntries(FELDER.map((k) => [k, s[k] ?? null])),
+    kategorie: s.kategorie || 'allgemein',
+    abgeordneter: s.abgeordneter
+      ? { name: s.abgeordneter.name, slug: s.abgeordneter.slug, partei: s.abgeordneter.party || null, fraktion: s.abgeordneter.faction || null }
+      : null,
     veroeffentlicht: live.has(s.documentId),
     antworten: anzahl[s.slug] ?? null,
     // Besuche, geöffnete Fenster, abgeschickte Antworten und Quote aus der Besucherstatistik

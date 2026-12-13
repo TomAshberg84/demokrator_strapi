@@ -20,6 +20,14 @@
       "type": "string",
       "required": true
     },
+    "geschlecht": {
+      "type": "enumeration",
+      "enum": [
+        "weiblich",
+        "maennlich",
+        "divers"
+      ]
+    },
     "slug": {
       "type": "uid",
       "targetField": "name",
@@ -57,7 +65,9 @@
     "photo": {
       "type": "media",
       "multiple": false,
-      "allowedTypes": ["images"]
+      "allowedTypes": [
+        "images"
+      ]
     },
     "photoUrl": {
       "type": "text"

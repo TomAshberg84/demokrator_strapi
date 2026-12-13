@@ -83,6 +83,19 @@
     "testbefragung": {
       "type": "boolean",
       "default": false
+    },
+    "kategorie": {
+      "type": "enumeration",
+      "enum": [
+        "allgemein",
+        "abgeordnete"
+      ],
+      "default": "allgemein"
+    },
+    "abgeordneter": {
+      "type": "relation",
+      "relation": "manyToOne",
+      "target": "api::member.member"
     }
   }
 }
