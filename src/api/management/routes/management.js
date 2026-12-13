@@ -27,5 +27,14 @@ module.exports = {
     { method: 'GET', path: '/management/befragungen/:id/gespraech', handler: 'qdesigner.gespraech', config: offen },
     { method: 'POST', path: '/management/befragungen/:id/gespraech', handler: 'qdesigner.gespraech', config: offen },
     { method: 'DELETE', path: '/management/befragungen/:id/gespraech', handler: 'qdesigner.gespraech', config: offen },
+    // News: Beiträge als Markdown, Entwurf → Veröffentlichen (nur Super-Admins)
+    { method: 'GET', path: '/management/news', handler: 'news.liste', config: offen },
+    { method: 'POST', path: '/management/news', handler: 'news.anlegen', config: offen },
+    { method: 'POST', path: '/management/news/bild', handler: 'news.bild', config: offen },
+    { method: 'GET', path: '/management/news/:id', handler: 'news.lesen', config: offen },
+    { method: 'PUT', path: '/management/news/:id', handler: 'news.aendern', config: offen },
+    { method: 'DELETE', path: '/management/news/:id', handler: 'news.loeschen', config: offen },
+    { method: 'POST', path: '/management/news/:id/veroeffentlichen', handler: 'news.veroeffentlichen', config: offen },
+    { method: 'POST', path: '/management/news/:id/zurueckziehen', handler: 'news.zurueckziehen', config: offen },
   ],
 };

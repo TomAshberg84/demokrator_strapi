@@ -5,7 +5,7 @@
     "singularName": "article",
     "pluralName": "articles",
     "displayName": "News-Artikel",
-    "description": "Berichte, Ergebnisse und Neuigkeiten – auch aus den Kommunen"
+    "description": "Berichte, Ergebnisse und Neuigkeiten – auch aus den Kommunen. Text als Markdown (Feld „markdown“); ältere Artikel nutzen noch „content“. Wer verfasst, geändert und veröffentlicht hat, steht in den internen Feldern (nicht öffentlich)."
   },
   "options": {
     "draftAndPublish": true
@@ -25,6 +25,9 @@
       "type": "text",
       "required": true,
       "maxLength": 280
+    },
+    "markdown": {
+      "type": "richtext"
     },
     "content": {
       "type": "blocks"
@@ -85,6 +88,22 @@
         "Schleswig-Holstein",
         "Thüringen"
       ]
+    },
+    "verfasstVon": {
+      "type": "string",
+      "private": true
+    },
+    "veroeffentlichtVon": {
+      "type": "string",
+      "private": true
+    },
+    "zuletztGeaendertVon": {
+      "type": "string",
+      "private": true
+    },
+    "verlauf": {
+      "type": "json",
+      "private": true
     }
   }
 }
